@@ -1,0 +1,60 @@
+>>> replay.py
+PASS rational_full.json goods 16 households 80 exact period 4, 64 price equations, all supplies and positivity verified
+PASS rational_damped.json goods 16 households 80 exact period 4, 64 price equations, all supplies and positivity verified
+PASS rational_mixed.json goods 8 households 40 exact period 4, 32 price equations, all supplies and positivity verified
+>>> negative_tests.py
+PASS: rejected damped economy with step rounded to one
+PASS: rejected one altered integer taste weight
+PASS: rejected permuted dates
+>>> rational.py
+Wrote rational_full.json goods 16 households 80 W bits 15152
+Wrote rational_damped.json goods 16 households 80 W bits 15297
+Wrote rational_mixed.json goods 8 households 40 W bits 10819
+>>> direct.py --export
+PASS: uniform_full, 16 goods, 64 households, 64 exact coordinate equations, period 4
+max kernel bit length 12062 SHA-256 3966b01a8357be8164ca5d8a60cb8f72cbdacb1dbac832483ed32a3ce15c5e7d
+PASS: uniform_damped, 16 goods, 64 households, 64 exact coordinate equations, period 4
+max kernel bit length 22082 SHA-256 725e5d96165d746d3020f6f5464d011fde6094e096983776e3eda7b8ff5cd916
+PASS: mixed_full, 8 goods, 32 households, 32 exact coordinate equations, period 4
+max kernel bit length 8605 SHA-256 9962dd4b5a8abbe7d61347c136bffeb1ef12d9772b518fac874fb7c6c71b19a6
+PASS: reproduced all six certificate data files byte for byte
+>>> rectangle.py
+PASS: 101/101 positive centers, exact inverse products and rational bounds
+ceil(max amplification) = 206
+ceil(max weighted inverse norm) = 5677631707
+PASS: uniform rectangle 1+log_4(99/50) <= sigma <= 1.5, 1-2^(-128) <= eta <= 1
+>>> discovery.py
+numerical discovery: 16 goods, 60 candidates, 16 retained, positive normalized kernel
+numerical discovery: 8 goods, 28 candidates, 8 retained, positive normalized kernel
+>>> verify.py
+PASS: exact floors, simplex enumeration, rounding and interval unions
+PASS: rational 2-cycle, moment identities and exact feasibility
+PASS: exact parameter, AM-GM and period matrix identities
+PASS: 1200 numerical Lyapunov drops and 2400 scalar diagnostics
+PASS: 500 mixed-elasticity checks of the square-root drift bound
+Numerical swap check b=1.75, eta=1, x=0.972942280, f(x)=0.027057720
+Numerical swap check b=2, eta=0.95, x=0.845782037, f(x)=0.154217963
+Numerical swap check b=3, eta=0.7, x=0.642241425, f(x)=0.357758575
+Numerical swap check b=5, eta=0.5, x=0.633173372, f(x)=0.366826628
+>>> interval_lists.py --demo
+[1,1] m=2 d=1 intervals: [('0', '1')]
+[1/2,3/2] m=2 d=3 intervals: [('0', '1')]
+[4,5] m=2 d=2 intervals: []
+[1,1] m=2 d=8 intervals: []
+exact 2-cycle, degree 1 tolerance 0: True
+exact 2-cycle, degree 3 tolerance 0: True
+exact 2-cycle, degree 8 tolerance 0: True
+exact 2-cycle, degree 16 tolerance 0: True
+Deleting one cycle node gives feasibility: False
+These are finite diagnostics only.
+>>> rotating.py
+sigma=0.05, eta=1, n=280, K=3, amplitude=0.016
+z=0.4348255630+0.0978150649j, min(p)=0.003457687, min(w)=0.001147406
+min(alpha)=0.002752087, rotation residual=6.0715e-18
+sigma=0.1, eta=0.75, n=404, K=7, amplitude=0.016
+z=0.5995528196+0.0622122609j, min(p)=0.002396372, min(w)=0.000446727
+min(alpha)=0.001650165, rotation residual=2.6455e-17
+sigma=0.05, eta=0.5, n=560, K=3, amplitude=0.016
+z=0.4353744737+0.0978212024j, min(p)=0.001728842, min(w)=0.0005717967
+min(alpha)=0.001376043, rotation residual=1.9516e-18
+All checks passed.

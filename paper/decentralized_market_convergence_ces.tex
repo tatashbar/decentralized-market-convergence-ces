@@ -1,0 +1,1632 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{longtable,array}
+\usepackage{enumitem}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,hypertexnames=false,hyperfootnotes=false,pdftitle={Necessary and Sufficient Conditions for Decentralized Market Convergence: An Infinite Characterization and Exact Counterexamples in CES Exchange Economies},pdfauthor={Tohid Atashbar}]{hyperref}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\prog}[1]{\expandafter\nolinkurl\expandafter{\detokenize{#1}}}  % program paths
+\renewcommand{\labelitemi}{$\bullet$}
+\makeatletter   % title footnote marks: *, dagger, double dagger
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\Jq}{\mathcal J}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\gm}{\operatorname{gm}}
+\newcommand{\lo}{\operatorname{lo}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\allowdisplaybreaks[2]
+\title{\vspace{-3em}Necessary and Sufficient Conditions\\ for Decentralized Market Convergence\\[0.6ex] \large An Infinite Characterization and Exact Counterexamples\\ in CES Exchange Economies}
+\author{Tohid Atashbar\thanks{ORCID 0009-0006-9907-2777. The views expressed in this paper are those of the
+author and do not necessarily represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 23 December 2026\\[1.2ex] {\normalsize This is ongoing work. For the most recent version, check \url{https://github.com/tatashbar/decentralized-market-convergence-ces}.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent In a decentralized market each price moves in proportion to the excess demand for its own good, and all prices move at once. We ask which step sizes $\eta\in(0,1]$ lead to one market-clearing price from every positive start in every finite exchange economy whose households have CES preferences with elasticities in $[a,b]$. For $a<\frac12$ no step works. For $a\ge\frac12$ the clearing price is unique, and it is locally attracting in every such economy exactly when $\eta\le U(b)$, where $U(b)=1$ for $b\le\frac32$ and $U(b)=8(b-1)/(2b-1)^2$ for $b>\frac32$. With two goods the steps up to $U(b)$ are exactly those that work. With many goods this can fail. For every common elasticity in $[1+\log_4(99/50),\frac32]$ and every step in $[1-2^{-128},1]$ there is an economy with 16 goods, strictly positive endowments and a unique, locally attracting clearing price that has an exact price orbit of least period four. This proof is computer-assisted and uses exact arithmetic. We give necessary and sufficient conditions on the step for the whole class: a countable family of finite lists of rational intervals. The characterization is infinite, and it gives no terminating decision procedure. We also prove global convergence for $a\ge1$ and $\eta\le(2b-1)/b^2$, exclude orbits of period two for $\eta\le U(b)$, and give explicit steps for bounded classes. Whether every step up to $U(b)$ works at other elasticities, for example at $b=2$, is open. The paper has not yet been peer reviewed.
+\end{abstract}
+
+\noindent\textbf{JEL:} C62, C63, D51, D58. \quad \textbf{Keywords:} t\^atonnement, price adjustment, decentralized markets, CES preferences, exchange economy, global stability, step size, periodic orbits, computer-assisted proof.
+
+\section{Introduction}\label{sec:intro}
+
+Suppose that the price of each good responds only to the excess demand for that good, and that all prices respond at
+the same time. We call this process decentralized: each price moves by the excess demand of its own market, and no agent or
+planner solves the system for the clearing prices. When does the process find them? In continuous time the question is
+classical: \citet{abh1959} proved global convergence when goods are gross substitutes, and \citet{scarf1960} gave
+economies in which prices cycle forever. In discrete time there is one more parameter, the size of each adjustment. A
+step that is too large overshoots, and the rule can fail in an economy in which the continuous process works.
+
+We study this question in a standard class. Consumers in a finite pure-exchange economy have CES preferences with
+elasticities of substitution in a given interval $[a,b]$. Supply of each good is one, and all prices move by
+\[
+ p_j\longmapsto p_j\bigl[1+\eta\,(D_j(p)-1)\bigr],\qquad 0<\eta\le1,
+\]
+where $D_j$ is aggregate demand for good $j$. We ask for which $\eta$ prices converge to one and the same
+market-clearing price from every positive start, in every economy of the class, with any number of goods and
+households. The quantifier over economies matters for decentralized markets. The step is chosen by, or built into,
+those who set the prices, and they do not know the endowments and tastes of everyone else. A step that works only for
+some economies of the class is no guarantee for them.
+
+\paragraph{The local bound and why it is not enough.}
+If some elasticity may lie below one half, there can be several clearing prices and no step works. If $a\ge\frac12$, the
+clearing price is unique, and it is locally attracting in every economy of the class exactly when $\eta\le U(b)$, where
+\begin{equation}\label{U}
+ U(b)=\begin{cases}1,& b\le\tfrac32,\\[3pt] \dfrac{2}{\,b+\frac1{4(b-1)}\,}=\dfrac{8(b-1)}{(2b-1)^2},& b>\tfrac32 .\end{cases}
+\end{equation}
+We call $U(b)$ the local bound. With two goods every step up to the local bound works, endpoints included. An earlier
+draft of this work conjectured the same for any number of goods. Our first main result, Theorem~\ref{thm:four}, refutes
+this conjecture on part of its range. For every common elasticity in a short interval ending at $\frac32$ and every step
+in a very short interval ending at $1$, there is an economy with 16 goods in which four different positive price vectors
+repeat forever, although the clearing price is unique and attracts all nearby prices. These are the exact counterexamples
+of the subtitle. The economy may depend on the elasticity and on the step. It is then fixed, and nothing in it changes along the
+orbit. Three instances have entirely rational data and are checked with integer arithmetic.
+
+\paragraph{The exact answer.}
+Our second main result, Theorem~\ref{thm:exact}, describes the set $\cS(a,b)$ of all steps that work in every economy
+of the class. For $a<\frac12$ it is empty. For $a\ge\frac12$ a step $\eta\le U(b)$ belongs to it if and only if, for every
+size bound $m$, there is a depth $d$ at which $\eta$ lies outside a finite list $B_{m,d}(a,b)$ of closed rational
+intervals. Each list is defined by finitely many rational linear programs. In this sense we give necessary and sufficient
+conditions. They are infinite in number: the test runs over all $m$, and the depth needed at a given $m$ is not
+bounded in advance. The theorem is an exact description of the set and does not give an algorithm that decides in
+finite time whether a given step belongs to it. The conditions concern the step for the whole class; they do not say for
+which steps one given economy converges.
+
+\paragraph{What else is proved.}
+No step outside the local bound works (Theorem~\ref{thm:nec}). Within it the clearing price is unique and locally
+attracting, with sharp constants (Theorem~\ref{thm:local}). With two goods every step within the bound works
+(Theorem~\ref{thm:two}). When all elasticities are at least one, every step up to $L(b)=(2b-1)/b^2$ works for any
+number of goods (Theorem~\ref{thm:power}). No orbit of period two exists for any $\eta\le U(b)$
+(Theorem~\ref{thm:notwo}), and a matrix test excludes longer periods; it excludes period three when all elasticities
+lie in $[\frac12,\frac32]$ (Theorem~\ref{thm:periods} and Corollary~\ref{cor:three}). Hence four is the shortest nontrivial
+period in the economies of Theorem~\ref{thm:four}. When $a\ge\frac12$, an explicit positive step works for all economies
+of bounded size (Theorem~\ref{thm:small}); the bound tends to zero as the size grows. For a common elasticity in
+$[\frac12,\frac32]$ the linearized dynamics have an explicit quadratic Lyapunov form (Theorem~\ref{thm:quad}). By
+Theorem~\ref{thm:four} this local form cannot in general be extended to a Lyapunov function for the full dynamics.
+
+\paragraph{What stays open.}
+Theorem~\ref{thm:four} refutes the conjecture only for $a\le\frac32$ and $b$ from $1+\log_4(99/50)\approx1.4928$ up to a value just
+above $\frac32$ (Corollary~\ref{cor:refuted}). Elsewhere, for example at $b=2$, we do not know whether every step up to $U(b)$ works. We
+know no elementary inequalities that describe $\cS(a,b)$ in general. Section~\ref{sec:open} lists the open questions.
+
+\paragraph{Reading guide.}
+Section~\ref{sec:lit} relates the question to the literature. Section~\ref{sec:model} contains the model and all main
+statements. A reader who wants only the counterexample can continue with Sections~\ref{sec:table} to~\ref{sec:system}
+and Appendix~\ref{app:programs}; the proof for the whole rectangle of parameters ends with Section~\ref{sec:uniform}.
+Section~\ref{sec:exact} proves the exact characterization. Section~\ref{sec:bounds} contains the global bounds and the
+further counterexamples. Section~\ref{sec:local} proves uniqueness and local stability and treats two goods. It uses
+nothing from Sections~\ref{sec:four} and~\ref{sec:exact}, so the forward references to it involve no circle.
+Section~\ref{sec:lyap} studies the linearized dynamics. Section~\ref{sec:how} says how the work was carried out and
+what was checked.
+
+\section{Related literature}\label{sec:lit}
+
+\paragraph{Continuous and discrete price adjustment.}
+\citet{abh1959} proved global stability of the continuous process under gross substitutes, and \citet{uzawa1960}
+studied discrete processes, simultaneous and successive, in exchange economies. \citet{scarf1960} gave exchange economies with a unique
+equilibrium around which prices cycle. CES consumers with elasticities of at least one satisfy gross substitutes, so
+the part $a\ge1$ of our problem belongs to the classical stable case and the part $a<1$ does not. \citet{saari1985}
+proved that no iterative price mechanism using a bounded amount of local information converges for all economies.
+\citet{daypianigiani1991}, \citet{balamajumdar1992}, \citet{weddepohl1995} and \citet{ghw1998} documented cyclical and
+chaotic price paths in simple exchange economies, typically as the speed of adjustment rises, and
+\citet{mukherji1999} did so in a two-consumer, two-good Cobb--Douglas economy; \citet{uchiyama2024} characterized the
+adjustment speeds at which that example has cycles of odd period. \citet{tuinstra2000} and \citet{kaizoji2010} studied
+processes on the price simplex and economies with multiple equilibria, and \citet{kitti2010} gave convergence
+conditions for iterative t\^atonnement without price normalization. These papers mostly adjust unnormalized prices
+additively and ask when complex dynamics arise. We use the multiplicative rule on the simplex and ask which steps
+work for a whole class of economies. Under this rule the Cobb--Douglas case $\sigma_h=1$ converges for every
+$\eta\le1$ (Theorem~\ref{thm:power} with $b=1$). When all elasticities are at least $\frac12$, local instability requires an
+elasticity above $\frac32$, but global convergence can already fail at $\sigma_h=\frac32$ and slightly below.
+
+\paragraph{Algorithms for market equilibrium.}
+\citet{cmv2005} showed that a discrete t\^atonnement reaches an approximate equilibrium in polynomial time in exchange
+economies with weak gross substitutes, and \citet{bgh2019} gave an ascending-price algorithm for the same class.
+\citet{colefleischer2008} analyzed a multiplicative update with bounded excess demand in markets with gross
+substitutes. \citet{ccr2012} extended that analysis to complementary goods, covering CES buyers with elasticities
+between $\frac12$ and $1$, and \citet{ccd2020} identified a class of markets in which t\^atonnement is gradient descent on
+a convex function, which gives convergence in Fisher markets for the whole complementary CES range. \citet{ary2014}
+studied the rule $p_j\mapsto p_j(1+\varepsilon z_j)$ in Fisher markets with nested CES--Leontief utilities,
+\citet{gzg2023} related the convergence rate in homothetic Fisher markets to the elasticity of Hicksian demand, and
+\citet{ngk2024} treated the linear case. In exchange economies with CES substitutes, \citet{bdr2021} proved convergence
+of proportional response dynamics, a different process. Fisher markets have fixed money budgets. The income effects
+that enter both thresholds in this text are absent there.
+
+\paragraph{Uniqueness under CES preferences.}
+That elasticities of at least one half rule out multiple equilibria in important cases is known in several forms.
+\citet{gjerstad1996} constructed CES exchange economies with multiple equilibria. \citet{cmpv2005} showed that when
+every elasticity lies in $[\frac12,1)$ the positive equilibrium prices of a CES exchange economy are, after a change of
+variables, the solutions of a convex feasibility problem, and hence form a connected set, while below $\frac12$
+disconnected equilibria occur; \citet{cpy2017} showed that computing an
+equilibrium is PPAD-hard in that lower range. \citet{chipman2010} analyzed mirror-image economies with two consumers
+and two goods, showed that $\sigma\ge\frac12$ suffices for uniqueness there, and characterized when three equilibria
+arise; \citet{ks2010} study CES economies with two goods and two agents and find at most three equilibria. \citet{todawalsh2017} and
+\citet{gw2018} gave further multiplicity and uniqueness results for two-good economies, and \citet{todawalsh2024}
+survey the field. The uniqueness statement in Theorem~\ref{thm:local} is therefore close to known results. The proof
+given here bounds the numerical range of the linearized map and counts indices in the spirit of \citet{dierker1972}.
+It shows in addition that every equilibrium is regular, and the same computation yields the stability bound. The
+counterexample for $a<\frac12$ in Theorem~\ref{thm:nec} belongs to Chipman's mirror-image family.
+
+\paragraph{Recent work on stability.}
+\citet{werninglorenzoni2026} derive dynamics that resemble t\^atonnement from forward-looking price setters in an
+intertemporal model and study local stability. \citet{gcgg2025} obtain polynomial-time convergence of a mirror
+extragradient version of t\^atonnement in economies that satisfy a variational stability condition.
+\citet{tourkyyannelis2026} prove a convergence theorem for a stochastic model of Walras's bourse. These papers study
+other processes than the plain multiplicative rule considered here.
+
+\section{Model and main results}\label{sec:model}
+
+\subsection{The economy and the update rule}\label{sec:economy}
+There are $n\ge2$ goods in unit supply and $H\ge1$ households. Household $h$ has an endowment
+$w_h=(w_{hj})_j$, taste weights $\alpha_h=(\alpha_{hj})_j$ and an elasticity of substitution $\sigma_h>0$. All
+$w_{hj}$ and $\alpha_{hj}$ are strictly positive, $\sum_hw_{hj}=1$ for every good $j$, and $\sum_j\alpha_{hj}=1$ for
+every household $h$. Strict positivity is part of the model. If zeros were allowed, an economy in which each household owns
+and wants only its own good would clear at every price. At a positive price vector $p$ household $h$ has income $I_h(p)=p\cdot w_h$ and spends the share
+\begin{equation}\label{shares}
+ s_{hj}(p)=\frac{\alpha_{hj}\,p_j^{1-\sigma_h}}{\sum_k\alpha_{hk}\,p_k^{1-\sigma_h}}
+\end{equation}
+of it on good $j$. Total spending on good $j$ and demand for it are
+\[
+ F_j(p)=\sum_hI_h(p)\,s_{hj}(p),\qquad D_j(p)=F_j(p)/p_j .
+\]
+With step size $\eta\in(0,1]$ all prices move simultaneously by
+\begin{equation}\label{rule}
+ T_\eta(p)_j=p_j\bigl[1+\eta(D_j(p)-1)\bigr],\qquad\text{that is,}\qquad T_\eta(p)=(1-\eta)p+\eta F(p).
+\end{equation}
+Since shares sum to one over goods and endowments sum to one over households,
+\begin{equation}\label{walras}
+ \sum_jF_j(p)=\sum_hI_h(p)=\sum_jp_j ,
+\end{equation}
+which is Walras's law. Hence $T_\eta$ preserves the sum of prices. It is also homogeneous of degree one and maps
+the open simplex $\Delta=\{p\in\R^n:p_j>0,\ \sum_jp_j=1\}$ into itself. A \emph{normalized price} is a point of
+$\Delta$. A \emph{clearing price} is a $p^*\in\Delta$ with $D_j(p^*)=1$ for all $j$. Equivalently $F(p^*)=p^*$, or
+$T_\eta(p^*)=p^*$ for one, and then every, $\eta\in(0,1]$. By homogeneity an orbit may be verified at any common
+scale of its price vectors and divided by the common sum afterwards.
+
+An \emph{orbit of least period $k$} is an orbit $p_{t+1}=T_\eta(p_t)$ in $\Delta$ with $p_{t+k}=p_t$ for all $t$ and
+$p_0,\dots,p_{k-1}$ distinct. The economy, that is, $w$, $\alpha$ and $\sigma$, is the same at every date.
+
+\subsection{The step set and the local bound}\label{sec:stepset}
+
+\begin{definition}\label{def:S}
+For $0<a\le b$ let $\mathcal E(a,b)$ be the set of all economies of Section~\ref{sec:economy}, with any finite $n\ge2$
+and $H\ge1$, such that $\sigma_h\in[a,b]$ for every $h$. The \emph{step set} $\cS(a,b)$ is the set of $\eta\in(0,1]$ such
+that every economy in $\mathcal E(a,b)$ has exactly one clearing price $p^*$ and $T_\eta^k(p_0)\to p^*$ for
+every $p_0\in\Delta$. The \emph{locally admissible set} is
+\[
+ \cC(a,b)=\begin{cases}(0,U(b)],&a\ge\tfrac12,\\ \varnothing,&a<\tfrac12,\end{cases}
+\]
+with $U(b)$ from~\eqref{U}.
+\end{definition}
+
+The step in this definition is chosen before the economy. We have $U(b)\le1$ always, because
+$(2b-1)^2-8(b-1)=(2b-3)^2\ge0$. The name of $\cC(a,b)$ is explained by Theorem~\ref{thm:local}. The equality
+$\cS(a,b)=\cC(a,b)$ was conjectured in an earlier draft of this work for all $0<a\le b$. Corollary~\ref{cor:refuted} says where it is refuted. Three more sets and bounds enter the exact answer:
+\begin{equation}\label{sets}
+ \Sigma_4=\bigl[1+\log_4\tfrac{99}{50},\ \tfrac32\bigr],\qquad
+ \mathrm H_4=\bigl[1-2^{-128},\,1\bigr],\qquad
+ L(b)=\frac{2b-1}{b^2}=1-\Bigl(\frac{b-1}b\Bigr)^2\quad(b\ge1),
+\end{equation}
+and
+\begin{equation}\label{Cminus}
+ \cC^-(a,b)=\begin{cases}\cC(a,b)\setminus \mathrm H_4,&[a,b]\cap\Sigma_4\ne\varnothing,\\
+ \cC(a,b),&[a,b]\cap\Sigma_4=\varnothing.\end{cases}
+\end{equation}
+
+\subsection{The two main results}
+
+\begin{theorem}[Exact orbits of period four]\label{thm:four}
+For every pair $(\sigma,\eta)$ with
+\[
+ 1+\log_4(99/50)\le\sigma\le\tfrac32,\qquad 1-2^{-128}\le\eta\le1,
+\]
+there is a CES exchange economy as in Section~\ref{sec:economy} with $16$ goods, strictly positive endowments and taste weights,
+unit supplies and the common elasticity $\sigma_h=\sigma$ for all $h$, and a positive normalized price vector whose orbit under the update
+rule $T_\eta$ of~\eqref{rule} has least period four. The economy may depend on $(\sigma,\eta)$ and is fixed along the orbit. One construction uses $64$ households. A second construction uses $80$ households and has the same four normalized price
+vectors for every pair. At $\sigma=\frac32$ and each of the two endpoints $\eta=1$ and $\eta=1-2^{-128}$, the
+$80$-household example has entirely rational data.
+\end{theorem}
+
+The lower endpoint of the elasticities is about
+$1.4927502$. The interval of steps is very short; its lower endpoint is strictly less than one, although it rounds to one
+in standard double precision. In every economy of the theorem the clearing price is unique and locally attracting, by
+Theorem~\ref{thm:local}, since $\sigma\ge\frac12$ and $\eta\le1=U(\sigma)$. Two examples are $\sigma=\frac32$, $\eta=1$
+and the interior pair $\sigma=1.495$, $\eta=1-2^{-129}$. Hence $\eta\in\mathrm H_4$ is not in $\cS(a,b)$ as soon as
+$[a,b]$ meets $\Sigma_4$: give every household the same elasticity in the intersection.
+
+\begin{corollary}[Where the conjecture is refuted]\label{cor:refuted}
+If
+\begin{equation}\label{refrange}
+ \tfrac12\le a\le\tfrac32,\qquad 1+\log_4\tfrac{99}{50}\le b\le\tfrac32+\frac{2^{-64}}{1-2^{-64}},\qquad a\le b,
+\end{equation}
+then $\cS(a,b)\ne\cC(a,b)$.
+\end{corollary}
+\begin{proof}
+The interval $[a,b]$ meets $\Sigma_4$. For $b>\frac32$ we have $1-U(b)=((2b-3)/(2b-1))^2$, which is at most $2^{-128}$ exactly when $b$ satisfies the upper bound in~\eqref{refrange}. So
+$U(b)\in\mathrm H_4$, and $U(b)$ lies in $\cC(a,b)$ but not in $\cS(a,b)$.
+\end{proof}
+
+The equality $\cS(a,b)=\cC(a,b)$ holds for $a<\frac12$, where both sets are empty, and for $a=b=1$. The corresponding equality holds for the class of
+two-good economies (Theorem~\ref{thm:two}). For all other pairs outside~\eqref{refrange}, for example $b=2$ with $U(2)=\frac89$, the results of this text neither prove nor refute it.
+
+\begin{theorem}[Exact characterization of the step set]\label{thm:exact}
+Let $0<a\le b$, and let $B_{m,d}(a,b)\subseteq[0,1]$, for integers $m\ge2$ and $d\ge1$, be the finite unions of closed
+rational intervals in Definition~\ref{def:lists}. Then
+\begin{equation}\label{formula}
+ \cS(a,b)=\begin{cases}
+ \varnothing,&a<\tfrac12,\\[3pt]
+ \displaystyle \cC^-(a,b)\ \cap\ \bigcap_{m=2}^\infty\ \bigcup_{d=1}^\infty\bigl([0,1]\setminus B_{m,d}(a,b)\bigr),&a\ge\tfrac12 .
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+In words, a step $\eta\le U(b)$ works for every economy of the class if and only if for every $m$ it is missing from
+$B_{m,d}(a,b)$ for some $d$, which may depend on $m$ and on $\eta$. Membership and non-membership are both described
+exactly. The number of conditions is infinite, and Theorem~\ref{thm:exact} supplies no terminating decision procedure.
+The formula remains true with $\cC(a,b)$ in place of $\cC^-(a,b)$. The subtraction records the steps that
+Theorem~\ref{thm:four} excludes explicitly.
+
+\subsection{Supporting results}\label{sec:supporting}
+
+\begin{theorem}[Necessity]\label{thm:nec}
+$\cS(a,b)\subseteq\cC(a,b)$. More precisely:
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $a<\frac12$, there is an economy in $\mathcal E(a,b)$ with $n=H=2$ and $\sigma_1=\sigma_2=a$ that has at least three
+clearing prices. So no step belongs to $\cS(a,b)$.
+\item If $b>\frac32$ and $U(b)<\eta\le1$, there is an economy in $\mathcal E(a,b)$ with $n=H=2$ and $\sigma_1=\sigma_2=b$ that
+has a unique clearing price $p^*$ and in which $T_\eta^k(p_0)\not\to p^*$ for all but countably many
+$p_0\in\Delta$. If $\eta<1$ or $b<2$, this economy also has an orbit of period two. If $\eta=1$ and $b\ge2$, there
+is an economy with one household and two goods in which only the clearing price itself converges to it.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Uniqueness and sharp local stability]\label{thm:local}
+Let $a\ge\frac12$. Every economy in $\mathcal E(a,b)$ has exactly one clearing price $p^*$. If moreover
+$0<\eta\le U(b)$, all eigenvalues of the derivative $DT_\eta(p^*)$ on $\{\xi\in\R^n:\sum_j\xi_j=0\}$ have modulus less than
+one, so $p^*$ attracts a neighborhood in $\Delta$ at a geometric rate. The constants $\frac12$ and $U(b)$ are sharp, by
+Theorem~\ref{thm:nec}. At $\eta=U(b)$ there are economies in $\mathcal E(a,b)$ with an eigenvalue of $DT_\eta(p^*)$ arbitrarily close to $-1$. No step
+gives a uniform rate: for every $\eta\in(0,U(b)]$ the supremum over $\mathcal E(a,b)$ of the spectral radius equals one.
+\end{theorem}
+
+\begin{theorem}[Two goods]\label{thm:two}
+Let $n=2$, let $\sigma_h\le b$ for all $h$ (no positive lower bound on the elasticities is assumed), and let
+$0<\eta\le U(b)$. Identify a normalized price with its first coordinate $x\in(0,1)$ and write $f(x)=T_\eta(x,1-x)_1$.
+\begin{enumerate}[label=(\roman*),nosep]
+\item If $f(x)>x$ then $f(f(x))>x$, and if $f(x)<x$ then $f(f(x))<x$. In particular $f$ has no orbit of least period two.
+\item Every orbit converges to a clearing price. If $\sigma_h\ge\frac12$ for all $h$, every orbit converges to the unique
+clearing price.
+\end{enumerate}
+Hence, if the class is restricted to economies with exactly two goods and elasticities in $[a,b]$, the steps that work in every
+economy are exactly those in $\cC(a,b)$, with the endpoints $a=\frac12$ and $\eta=U(b)$ included.
+\end{theorem}
+
+\begin{theorem}[Elasticities of at least one]\label{thm:power}
+Let $1\le a\le b$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $(0,L(b)]\subseteq\cS(a,b)$.
+\item If $0<\eta\le1/b$, then in every economy of $\mathcal E(a,b)$ the lowest price relative to its clearing value,
+$\min_jp_j/p^*_j$, increases strictly at every step from every $p\in\Delta$ with $p\ne p^*$.
+\end{enumerate}
+\end{theorem}
+
+For $b\ge1$ we have $1/b\le L(b)\le U(b)$. The first inequality is $2b-1\ge b$. For $b>\frac32$ the second reduces, after
+clearing denominators, to $4b^2-6b+1\ge0$.
+
+\begin{theorem}[No orbit of period two]\label{thm:notwo}
+Let $\sigma_h\le b$ for all $h$ and $0<\eta\le U(b)$. For any numbers of goods and households, $T_\eta$ has no orbit of
+least period two.
+\end{theorem}
+
+\begin{theorem}[A test for a prescribed period]\label{thm:periods}
+Let $k\ge2$ and $0<\eta\le1$, and let $\sigma_h\in(0,2)$ for all $h$. On $\R^k$, with coordinates $t\in\mathbb Z/k\mathbb Z$, let
+$(Sy)_t=y_{t+1}$ and let $\Pi$ replace a vector by its mean. For $|r|<1$ put
+\begin{equation}\label{Pr}
+ P_r=\Pi+r(I-\Pi)(rI-S)^{-1}.
+\end{equation}
+If all entries of $P_{1-\sigma_h}$ are nonnegative for every $h$, then every orbit with $p_{t+k}=p_t$ for all $t$ is constant.
+\end{theorem}
+
+\begin{corollary}\label{cor:three}
+If $\sigma_h\in[\frac12,\frac32]$ for all $h$, then for every $0<\eta\le1$ there is no orbit of least period three.
+\end{corollary}
+
+By Theorem~\ref{thm:notwo} and Corollary~\ref{cor:three}, four is the shortest nontrivial period possible for the
+parameters of Theorem~\ref{thm:four}.
+
+\begin{theorem}[Small steps on bounded classes]\label{thm:small}
+Let $m\ge2$ be an integer and define
+\begin{equation}\label{gammam}
+ c_m=\frac{2^{1-m}}m,\quad \kappa=\frac{c_m^2}8,\quad \ell_m=1+\sqrt m+\frac{2m}\kappa,\quad
+ \gamma_m=\min\Bigl\{\frac13,\ \frac{\kappa^3}{2m\,\ell_m^2}\Bigr\}.
+\end{equation}
+Consider any economy with $n\le m$, $H\le m$, all $w_{hj}\ge1/m$, all $\alpha_{hj}\ge1/m$ and all $\sigma_h\in[\frac12,m]$. For
+every $0<\eta\le\gamma_m$ and every $p_0\in\Delta$, $T_\eta^k(p_0)$ converges to the unique clearing price.
+\end{theorem}
+
+Every economy with elasticities of at least $\frac12$ satisfies the hypotheses for some $m$. So each such economy
+has a positive interval of steps that converge from every start. The bound $\gamma_m$ tends to zero, so it gives no common
+positive step for all of $\mathcal E(a,b)$. One further theorem concerns the linearized map and needs the notation of
+Section~\ref{sec:local}. It is stated in Section~\ref{sec:quad}: for a common elasticity in $[\frac12,\frac32]$ an explicit
+quadratic form does not increase under the linearized map, for any $\eta\le1$ (Theorem~\ref{thm:quad}).
+
+\subsection{What is known for given parameters}\label{sec:known}
+
+Table~\ref{tab:status} collects the consequences.
+
+\begin{table}[ht]
+\centering\small
+\caption{What the theorems decide about a step $\eta\in(0,1]$ and an interval $[a,b]$.}\label{tab:status}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{2.55in}p{2.2in}p{1.15in}@{}}
+\toprule
+Parameters & Status & Source\\
+\midrule
+$a<\frac12$, any $\eta$ & Not in $\cS(a,b)$ & Theorem~\ref{thm:nec}(a)\\
+$b>\frac32$, $\eta>U(b)$ & Not in $\cS(a,b)$ & Theorem~\ref{thm:nec}(b)\\
+$[a,b]\cap\Sigma_4\ne\varnothing$, $\eta\in\mathrm H_4$ & Not in $\cS(a,b)$ & Theorem~\ref{thm:four}\\
+$a\ge1$, $\eta\le L(b)$ & In $\cS(a,b)$ & Theorem~\ref{thm:power}\\
+$a=b=1$ & $\cS(1,1)=(0,1]$ & Theorem~\ref{thm:power}\\
+$a\ge\frac12$, $\eta\le U(b)$, two goods only & Works in every two-good economy & Theorem~\ref{thm:two}\\
+$a\ge\frac12$, all other $\eta\in\cC^-(a,b)$ & Undecided individually; described exactly by an infinite test & Theorem~\ref{thm:exact}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the common elasticity $\frac32$ the results give
+\begin{equation}\label{threehalves}
+ (0,8/9]\ \subseteq\ \cS(\tfrac32,\tfrac32)\ \subseteq\ (0,\,1-2^{-128}).
+\end{equation}
+So $8/9$ is guaranteed and $1-2^{-128}$ is excluded. With two goods, in contrast, the full step $\eta=1$ works at this
+elasticity. We do not claim that $\cS(a,b)$ is an interval.
+
+\subsection{Coordinates relative to a clearing price}\label{sec:coords}
+
+Several proofs use the following notation. Fix a clearing price $p^*\in\Delta$ and put
+\[
+ i_h=I_h(p^*),\qquad s^*_{hj}=s_{hj}(p^*),\qquad \omega_{hj}=\frac{w_{hj}p^*_j}{i_h},\qquad
+ \lambda_{hj}=\frac{i_hs^*_{hj}}{p^*_j}.
+\]
+All are positive. The rows $s^*_h$ and $\omega_h$ are probability vectors on goods: $s^*_h$ gives the spending shares of
+household $h$, and $\omega_h$ the composition of the value of its endowment. We have
+\begin{equation}\label{ids}
+ \sum_hi_h=1,\qquad \sum_hi_hs^*_{hj}=p^*_j,\qquad \sum_hi_h\omega_{hj}=p^*_j,\qquad \sum_h\lambda_{hj}=1 ,
+\end{equation}
+the second identity being $F(p^*)=p^*$ and the third $\sum_hw_{hj}=1$. For a vector $y$ on goods write
+$(Ry)_h=\sum_js^*_{hj}y_j$ and $(\Omega y)_h=\sum_j\omega_{hj}y_j$ for its two averages at household $h$, and $\E_h$,
+$\Var_h$ and $\Cov_h$ for expectation, variance and covariance under $s^*_h$.
+
+\begin{lemma}[Relative prices]\label{lem:rel}
+For $p\in\Delta$ let $x_j=p_j/p^*_j$. Then $I_h(p)=i_h(\Omega x)_h$ and
+\begin{equation}\label{rel}
+ \frac{F_j(p)}{p^*_j}=\sum_h\lambda_{hj}\,(\Omega x)_h\,\frac{x_j^{1-\sigma_h}}{\E_h[x^{1-\sigma_h}]} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+$p\cdot w_h=\sum_kp^*_kx_kw_{hk}=i_h(\Omega x)_h$. Since $s^*_{hk}$ is proportional to $\alpha_{hk}(p^*_k)^{1-\sigma_h}$, we have
+$s_{hj}(p)=s^*_{hj}x_j^{1-\sigma_h}/\sum_ks^*_{hk}x_k^{1-\sigma_h}$. Multiply by the income, sum over $h$ and divide by $p^*_j$.
+\end{proof}
+
+\section{The period-four counterexample}\label{sec:four}
+
+This section proves Theorem~\ref{thm:four}. We first prescribe four price vectors. At given prices the CES shares do not
+depend on the endowments, so the endowments that produce the prescribed updates solve a linear system. The content of
+the proof is that this system has a strictly positive solution. We show it in two ways: by exact solution for
+individual rational instances, and by a finite matrix certificate with explicit error bounds for the whole rectangle of
+parameters.
+
+\subsection{The price table}\label{sec:table}
+
+Index the $16$ goods by $(i,u)$ with $0\le i<4$ and $u\in\mathbb Z/4\mathbb Z$. The index $i$ is the \emph{class} and $u$ the
+\emph{phase} of the good; phases are always read modulo four. Let
+\begin{equation}\label{Theta}
+ \Theta=(\theta_{iu})=\begin{pmatrix}
+ 10&-5&9&-15\\ -12&16&-10&6\\ 6&1&-5&-3\\ 2&4&-3&-5\end{pmatrix},\qquad
+ X_{iu}=4^{\theta_{iu}},\qquad P^t_{iu}=X_{i,u+t-1}.
+\end{equation}
+The four vectors $P^0,\dots,P^3$ differ already in their first coordinates. At date zero the integer multiple
+$4^{15}P^0$ is
+\[
+ \bigl(1,2^{50},2^{20},2^{48}\mid 2^{42},2^6,2^{62},2^{10}\mid 2^{24},2^{42},2^{32},2^{20}\mid 2^{20},2^{34},2^{38},2^{24}\bigr).
+\]
+Each next date rotates every block one position to the left. In particular all four vectors have the same sum. What has to be proved is that the update
+rule maps each of these vectors to the next.
+
+\subsection{The households}\label{sec:households}
+
+Each descriptor $g=(i,k,s)$, with classes $i,k$ and a shift $s$, generates four households, one for each phase
+$r\in\mathbb Z/4\mathbb Z$. Write $\mathbf e_{i,r}$ for the coordinate vector of good $(i,r)$. The raw endowment and raw taste
+vectors are
+\begin{equation}\label{raw}
+ B_{gr}=\mathbf e_{i,r+1}+\epsilon\one,\qquad
+ A_{gr}=\mathbf e_{i,r}+\delta\,\mathbf e_{k,r+s}+\epsilon\one,\qquad \delta=2^{-48},\quad \epsilon=\delta^4 .
+\end{equation}
+All elasticities are equal to $\sigma$. The \emph{primary groups} are given by the sixteen descriptors
+\begin{equation}\label{descr}
+\begin{array}{rrrr}
+ (0,0,1)&(0,1,2)&(0,1,3)&(0,3,0)\\
+ (1,0,0)&(1,0,1)&(1,1,1)&(1,2,1)\\
+ (1,2,3)&(1,3,0)&(1,3,3)&(2,0,1)\\
+ (2,1,1)&(2,3,3)&(3,1,1)&(3,2,0)
+\end{array}
+\end{equation}
+For each source class $i$ there is one \emph{additional group} of four households with the same $B_{gr}$ and with
+$\mathbf e_{i,r}+\epsilon\one$ as raw taste vector. These groups allow us to keep the price table~\eqref{Theta} unscaled. Each
+taste vector is normalized by its sum. The endowments are $w_{gr}=\lambda_gB_{gr}$, with one positive weight $\lambda_g$ for
+the four phases of a group.
+
+\subsection{One linear system}\label{sec:system}
+
+Let $p=P^0$, $q=P^1$. Write $S_{gr}$ for the CES share vector of household $(g,r)$ at $p$, and set
+\[
+ f_g=\sum_r(B_{gr}\cdot p)\,S_{gr},\qquad b_g=\sum_rB_{gr}.
+\]
+The vector $b_g$ is constant across the phases of each class. For $\ell$ classes and $n=4\ell$ goods we use $n$ primary groups and
+$\ell$ additional groups and solve for the $n+\ell$ weights by
+\begin{equation}\label{system}
+\begin{aligned}
+ \eta\sum_g\lambda_gf_{g,j}&=q_j-(1-\eta)p_j&&\text{for all goods $j$ except one},\\
+ \sum_g\lambda_gb_{g,(i,0)}&=1&&(0\le i<\ell),\\
+ \sum_{g\ \text{primary}}\lambda_g&=\tfrac12 .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:system}
+If the system~\eqref{system} has a solution with all $\lambda_g>0$, then the economy with endowments $w_{gr}=\lambda_gB_{gr}$
+satisfies $T_\eta(P^t)=P^{t+1}$ for all $t\in\mathbb Z/4\mathbb Z$.
+\end{lemma}
+\begin{proof}
+The second line of~\eqref{system}, together with the constancy of $b_g$ on classes, gives unit supply of every good. We have
+$\sum_jf_{g,j}=b_g\cdot p$, so $\eta\sum_g\lambda_g\sum_jf_{g,j}=\eta\sum_jp_j$, which equals the sum of
+$q_j-(1-\eta)p_j$ over all $j$ because $p$ and $q$ have the same sum. Hence the one omitted equation of the first line holds as well,
+and $T_\eta(P^0)=P^1$. A common rotation of the phases of goods permutes the four households within each group, because they have the
+same weight. So it leaves the economy unchanged, and it maps $P^t$ to $P^{t+1}$. Thus the same fixed economy sends $P^t$ to $P^{t+1}$
+for each $t$.
+\end{proof}
+
+Neither endowments nor tastes are recomputed at any date. Positivity and the exact equalities imply an infinite periodic orbit by
+induction. A small nonzero residual in one step would not suffice.
+
+\subsection{Three rational instances}\label{sec:rational}
+
+At $\sigma=\frac32$ every factor $p_j^{1-\sigma}=2^{-\theta}$ is rational, so~\eqref{system} has rational coefficients for rational
+$\eta$. Fraction-free elimination and a check of the sign of every weight give two $80$-household economies, at $\eta=1$ and at
+$\eta=1-2^{-128}$. This proves the last statement of Theorem~\ref{thm:four}.
+
+A smaller example uses two elasticities. Take $\ell=2$ classes, eight goods, $\delta=2^{-64}$, $\epsilon=\delta^4$, $\eta=1$ and
+\begin{equation}\label{mixed}
+ \Theta_{\rm mix}=\begin{pmatrix}8&-13&4&1\\ 14&-7&1&-9\end{pmatrix},\qquad
+ \begin{array}{rr}
+ (0,0,2;\tfrac12)&(0,1,0;\tfrac32)\\ (0,1,1;\tfrac32)&(1,0,0;\tfrac32)\\ (1,0,1;\tfrac12)&(1,0,3;\tfrac32)\\ (1,1,1;\tfrac32)&(1,1,3;\tfrac32)
+ \end{array}
+\end{equation}
+in the same formulas~\eqref{Theta} and~\eqref{raw}, where the last entry of each descriptor is now the elasticity of the group. The
+additional groups have elasticity $\frac32$. This gives an orbit of least period four with $8$ goods, $40$ households and elasticities
+in $\{\frac12,\frac32\}$.
+
+\begin{table}[ht]
+\centering\small
+\caption{The rational instances. Each file contains all endowments and taste vectors and all four price vectors.}\label{tab:inst}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrccr@{}}
+\toprule
+File & Goods & Households & Elasticities & Step & Bits of $W$\\
+\midrule
+\prog{rational_full.json}&16&80&$\frac32$&$1$&15152\\
+\prog{rational_damped.json}&16&80&$\frac32$&$1-2^{-128}$&15297\\
+\prog{rational_mixed.json}&8&40&$\frac12,\ \frac32$&$1$&10819\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A check that does not use the construction.}
+Let $W$ be the common denominator of the endowments and $\mathsf B_{hj}$ their integer numerators, let $\mathsf A_{hj}$ be the integer taste
+weights, and let $p$ be one of the four integer price rows. All prices are perfect squares, $p_j=z_j^2$. Put
+$a_{hj}=\mathsf A_{hj}/z_j$ if $\sigma_h=\frac32$ and $a_{hj}=\mathsf A_{hj}z_j$ if $\sigma_h=\frac12$. The program \prog{replay.py} reads
+only the file of the instance and verifies with integers and fractions that $\sum_h\mathsf B_{hj}=W$ and
+\begin{equation}\label{replay}
+ p_j\left[1+\eta\left(\frac1{p_j}\sum_h\frac{\sum_l\mathsf B_{hl}p_l}W\,\frac{a_{hj}}{\sum_la_{hl}}-1\right)\right]=p^{\rm next}_j
+\end{equation}
+for every good and all four dates, including the return from date three to date zero. It also checks strict positivity, equal sums and
+that the four price vectors are distinct. Over the three files these are $160$ exact coordinate equalities. Any one of the files
+shows that $\cS(a,b)\ne\cC(a,b)$, for $a=b=\frac32$ or for $[a,b]=[\frac12,\frac32]$, without any reference to the
+search, to the linear system or to the uniform bounds below. Appendix~\ref{app:programs} describes the format of the files.
+
+\subsection{From the price table to a transfer matrix}\label{sec:transfer}
+
+We now prove the statement for the whole rectangle. Fix $(\sigma,\eta)$ in the rectangle of Theorem~\ref{thm:four} and give every household, primary or additional, the elasticity $\sigma$. Return to the sixteen-good table, $\delta=2^{-48}$, $\epsilon=\delta^4$, and write
+\[
+ y=4^{\sigma-1}\in[99/50,\,2].
+\]
+At $P^0$ the unnormalized CES shares of household $(g,r)$ on good $(j,u)$ are $A_{gr,(j,u)}\,y^{-\theta_{j,u-1}}$. For a group $g$ with
+source $i$ we have $b_{g,(j,u)}=\mathbf 1_{i=j}+4\epsilon$. Define its divided residual column
+\begin{equation}\label{Cg}
+ C_g=\delta^{-1}\Bigl[f_g-b_g\odot\bigl(q+(\eta^{-1}-1)(q-p)\bigr)\Bigr],
+\end{equation}
+where $\odot$ is componentwise multiplication. Write $C^\circ_i$ for the column of the additional group with source $i$. The
+update $T_\eta(p)=q$ is equivalent to $F(p)=q+(\eta^{-1}-1)(q-p)$. Each column sums to zero, since $p$ and $q$ are cyclic shifts of each
+other within each class and $b_g$ is constant on classes.
+
+\paragraph{Two matrices.}
+For $64$ households use the sixteen columns $C_g$ of the primary groups. For $80$ households use, for a primary group $g$ with source $i$,
+\begin{equation}\label{Ctilde}
+ \widetilde C_g=C_g-C^\circ_i+\frac2{1+16\epsilon}\sum_{j=0}^3C^\circ_j .
+\end{equation}
+In either case we look for a positive null vector $v$ with $\sum_gv_g=1$. In the second case put $\lambda_g=v_g/2$ on primary groups and
+\[
+ \lambda^\circ_i=\frac1{1+16\epsilon}-\frac12\sum_{g:\,{\rm source}(g)=i}v_g\ >0
+\]
+on the additional groups. The sum of all weights is $4/(1+16\epsilon)$. Each good receives $1/(1+16\epsilon)$ through the sources of its
+class and $16\epsilon/(1+16\epsilon)$ from the backgrounds, so supply is one. Moreover
+\[
+ \sum_g\lambda_gC_g+\sum_i\lambda^\circ_iC^\circ_i=\tfrac12\sum_gv_g\widetilde C_g=0 .
+\]
+This is the first line of~\eqref{system}, so Lemma~\ref{lem:system} applies.
+
+\paragraph{The leading part.}
+Take $\eta=1$ and drop the background $\epsilon$. Household $(g,r)$ then has income $X_{ir}$, and its first good $(i,r)$ has the
+target price $q_{i,r}=X_{ir}$. So the first good receives the target minus a transfer to the second good $(k,r+s)$. The ratio
+of the second share to the first is $\delta y^{\rho}$ with $\rho=\theta_{i,r-1}-\theta_{k,r+s-1}$. To first order in $\delta$ the divided
+column is therefore the column
+\begin{equation}\label{Lambda}
+ \Lambda_g(y)=\sum_{r=0}^3\tau_{gr}(y)\,(\mathbf e_{k,r+s}-\mathbf e_{i,r}),\qquad
+ \tau_{gr}(y)=X_{ir}\,y^{\theta_{i,r-1}-\theta_{k,r+s-1}},
+\end{equation}
+of a $16\times16$ matrix $\Lambda(y)$. Section~\ref{sec:uniform} accounts for the exact denominator.
+
+\begin{remark}
+The table and the descriptors were found by varying logarithmic price profiles and using linear programming to balance possible
+transfers with nonnegative weights. For the selected table there are $60$ possible descriptors with a nonzero transfer, and the
+sixteen in~\eqref{descr} were retained. The proof starts from these integers and uses nothing about the search.
+\end{remark}
+
+\subsection{Exact matrix bounds}\label{sec:matrix}
+
+Number the goods from zero in row order, and replace row $o=5$ of $\Lambda(c)$ by ones to obtain $\mathsf A(c)$. This puts the
+normalization $\sum_gv_g=1$ in the place of one redundant equation. We evaluate at the rational centers
+\[
+ c=j/5000,\qquad j=9900,\dots,10000 .
+\]
+At a center let $\mathsf B=\mathsf A(c)^{-1}$, $\pi=\mathsf B\mathbf e_o$, and let $\mathsf B^0$ be $\mathsf B$ with column $o$ set to zero. For the transfer
+$(g,r)$ write $\mathrm o(g,r)=(i,r)$ for its origin and $\mathrm d(g,r)=(k,r+s)$ for its destination.
+
+\begin{lemma}[Finite certificate]\label{lem:cert}
+At all $101$ centers $\mathsf A(c)$ is invertible, all components of $\pi$ are positive, $\sum_g\pi_g=1$, and
+\[
+ K_c=\max_l\frac{\sum_{g,r}\pi_g\,\tau_{gr}(c)\,\bigl|\mathsf B^0_{l,\mathrm d(g,r)}-\mathsf B^0_{l,\mathrm o(g,r)}\bigr|}{\pi_l}<256,\qquad
+ G_c=\max_l\frac{\sum_j|\mathsf B^0_{lj}|}{\pi_l}<2^{33}.
+\]
+\end{lemma}
+\begin{proof}[Proof (exact computation)]
+Write $c=u/v$ in lowest terms and $M=2^{30}(uv)^{31}$. Every entry of $M\mathsf A(c)$ is an integer: the exponent
+$\rho=\theta_{i,r-1}-\theta_{k,r+s-1}$ satisfies $|\rho|\le31$, and
+$M\tau_{gr}(c)=2^{30+2\theta_{ir}}u^{31+\rho}v^{31-\rho}$. The program \prog{rectangle.py} uses integer elimination to produce an integer matrix
+$\mathsf J$ and an integer $\Delta_0>0$ with $\mathsf J\,(M\mathsf A(c))=\Delta_0I$. It then checks this product directly, so that $\mathsf B=M\mathsf J/\Delta_0$. With
+$z_l=\mathsf J_{lo}$ and $\mathsf J^0$ equal to $\mathsf J$ with column $o$ set to zero, it checks the integer relations $z_l>0$, $M\sum_lz_l=\Delta_0$,
+\[
+ \sum_j|\mathsf J^0_{lj}|<2^{33}z_l,\qquad
+ \sum_{g,r}z_g\,(M\tau_{gr}(c))\,\bigl|\mathsf J^0_{l,\mathrm d(g,r)}-\mathsf J^0_{l,\mathrm o(g,r)}\bigr|<256\,\Delta_0\,z_l
+\]
+for every row $l$ and every center. These are the claims of the lemma. The integer ceilings of the maxima of $K_c$ and $G_c$ over the centers are
+$206$ and $5\,677\,631\,707$.
+\end{proof}
+
+\subsection{The uniform bound and the end of the proof}\label{sec:uniform}
+
+For vectors on groups put $\norm{\xi}_\pi=\max_l|\xi_l|/\pi_l$. The induced norm of a matrix $Z$ is $\max_l\sum_g|Z_{lg}|\pi_g/\pi_l$.
+Given $y\in[99/50,2]$, choose a center $c$ with $|y-c|\le1/10000$. Let $\mathsf A'$ be either of the two actual matrices of
+Section~\ref{sec:transfer}, with row $o$ replaced by ones. We bound $\mathsf B(\mathsf A'-\mathsf A(c))$. Since row $o$ of $\mathsf A'-\mathsf A(c)$ is
+zero, $\mathsf B$ acts on the difference as $\mathsf B^0$.
+
+\paragraph{Error in the transfers.}
+Without background and at step one, the exact divided transfer coefficient is $\tau_{gr}(y)/(1+\delta y^\rho)$. Since $y,c\ge99/50$ and $|y-c|\le1/10000$, both $y/c$ and
+$c/y$ are at most $1+1/19800$. As $|\rho|\le31$, for either sign of $\rho$ the relative change of $y^\rho$ from $c^\rho$ is at most
+$(1+1/19800)^{31}-1<1/600$. Also $y^\rho\le2^{31}$. So the relative
+difference between the exact coefficient and $\tau_{gr}(c)$ is at most $1/600+(1+1/600)\,\delta\,2^{31}<1/590$. Each transfer enters through a
+difference of two columns of $\mathsf B^0$. After multiplication by $\mathsf B$ this part of the error has norm at most $K_c/590$.
+
+\paragraph{Additive errors.}
+For a single household the background raises income by at most $16\epsilon\,2^{32}$, because prices are at most $2^{32}$. The new shares are a convex
+combination of the old shares and the normalized background, and each share changes by at most $16\epsilon\,2^{31}$, because the ratio of
+two price factors $y^{-\theta}$ is at most $2^{31}$. The old income is at most $2^{32}$. Finally $\eta^{-1}-1\le2^{-127}$. Beyond the transfers
+already counted, the error in each entry of $C_g$ or $C^\circ_i$ is therefore at most
+\[
+ \frac{4\bigl(16\epsilon\,2^{32}+2^{32}\cdot16\epsilon\,2^{31}\bigr)+4\epsilon\,2^{32}+(1+4\epsilon)2^{-127}2^{32}}\delta<2^{-45}.
+\]
+The additional groups have no leading transfer. In $\widetilde C_g$ the bound grows by at most the factor ten. By the definition of $G_c$ and
+$\sum_g\pi_g=1$, this part of the error has norm at most $10\cdot2^{-45}G_c$ after multiplication by $\mathsf B$.
+
+\paragraph{Conclusion for 80 households.}
+Together,
+\[
+ \norm{\mathsf B(\mathsf A'-\mathsf A(c))}_\pi<\frac{256}{590}+10\cdot2^{33-45}<\frac12 .
+\]
+Put $Z=\mathsf B(\mathsf A'-\mathsf A(c))$. Then $\mathsf A'=\mathsf A(c)(I+Z)$ is invertible, and the normalized solution of $\mathsf A'v=\mathbf e_o$ is
+$v=(I+Z)^{-1}\pi$. The geometric series gives $\norm{v-\pi}_\pi\le\norm Z_\pi/(1-\norm Z_\pi)<1$, so every component of $v$ is strictly
+positive. The deleted equation holds because the columns of the full matrix sum to zero. For the matrix with columns $\widetilde C_g$ this
+gives the $80$-household economy for every pair in the rectangle, endpoints included, with the prices~\eqref{Theta}.
+
+\paragraph{The version with 64 households.}
+Let $v$ be the positive null vector for the primary columns $C_g$ alone. Put $M_{(j,u)}=\sum_gv_gb_{g,(j,u)}>0$, which is constant on each class.
+Take prices $M\odot P^t$, endowments $v_gB_{gr}/M$ (componentwise) and taste vectors proportional to $A_{gr}\odot M^{\sigma-1}$. The endowments
+sum to one for each good. The factors $M$ cancel from the shares, and the incomes become $v_g(B_{gr}\cdot P^t)$. The equation
+$\sum_gv_gC_g=0$ reads $\sum_gv_gf_g=M\odot(q+(\eta^{-1}-1)(q-p))$, which is the prescribed update at date zero. Rotation of the
+phases gives the other dates as in Lemma~\ref{lem:system}. The four price vectors are distinct and have a common sum. This completes the
+proof of Theorem~\ref{thm:four}. \hfill$\qed$
+
+\section{The exact characterization}\label{sec:exact}
+
+This section defines the lists $B_{m,d}(a,b)$ and proves Theorem~\ref{thm:exact}. The idea is as follows. If an orbit does not converge to
+the clearing price, its long-run averages define a probability measure that is invariant under $T_\eta$ and gives no weight to a
+neighborhood of the clearing price. Conversely such a measure rules out convergence. The existence of an invariant measure in an economy of
+bounded size can be tested by finitely many moment inequalities on finite grids, with an error that vanishes as the grid is refined.
+
+\subsection{The rational interval lists}\label{sec:lists}
+
+\begin{definition}[Interval lists]\label{def:lists}
+Fix $0<a\le b$ and integers $m\ge2$, $d\ge1$. Put
+\[
+ N=m2^d,\qquad C=32m^2,\qquad e=C/N .
+\]
+All grid entries below are multiples of $1/N$.
+\begin{enumerate}[nosep]
+\item Let $2\le n\le m$ and $1\le H\le m$. Enumerate all grid probability vectors for each column $(w_{hj})_h$ of the endowments, each row
+$\alpha_h$, and the price $p$, with every entry at least $1/m$. Enumerate elasticities on the grid in $[1/m,m]$ and keep those with
+$a-1/N\le\sigma_h\le b+1/N$. Enumerate $t\in\{0,1/N,\dots,1\}$.
+\item Fix one grid economy and one $t$. At each grid price $p$ let $c_{hj}=\alpha_{hj}p_j^{1-\sigma_h}$ and
+\[
+ \widehat c_{hj}=\frac{\lfloor Nm^{m+1}c_{hj}\rfloor}{Nm^{m+1}},\qquad
+ \widehat F_j(p)=\sum_hI_h(p)\,\frac{\widehat c_{hj}}{\sum_k\widehat c_{hk}},\qquad y(p)=p+t(\widehat F(p)-p).
+\]
+Retain only the prices (the \emph{nodes}) with $\norm{\widehat F(p)-p}_\infty\ge1/m-e$.
+\item With $p^\nu=\prod_jp_j^{\nu_j}$ for multi-indices $\nu$ of nonnegative integers, test whether the rational linear inequalities
+\begin{equation}\label{moments}
+ \mu_p\ge0,\qquad\sum_p\mu_p=1,\qquad
+ \Bigl|\sum_p\mu_p\bigl(y(p)^\nu-p^\nu\bigr)\Bigr|\le d\,e\quad(1\le|\nu|\le d)
+\end{equation}
+in weights $\mu_p$ on the nodes have a solution. An empty set of nodes fails. If there is a solution, keep the interval $[t-1/N,t+1/N]\cap[0,1]$.
+\end{enumerate}
+$B_{m,d}(a,b)$ is the union of all intervals that are kept, over all grid economies and all $t$.
+\end{definition}
+
+The floors in step 2 are determined by integer comparisons after raising positive quantities to the denominator of $1-\sigma_h$. No trajectory, no unknown
+equilibrium and no real optimization enters the definition. One can compute the lists before $a$ and $b$ are given by attaching to each interval the
+label $(\min_h\sigma_h+1/N,\ \max_h\sigma_h-1/N)$; the two filters on elasticities are then comparisons of this label with $a$ and $b$. At $m=2$ all grid prices and
+taste rows are uniform, so $\widehat F(p)=p$, and every node is rejected once $e<\frac12$. This settles that scale alone.
+
+\subsection{Orbits stay in the interior}\label{sec:interior}
+
+\begin{lemma}\label{lem:interior}
+Let $\sigma_h\in[a,b]$ with $a\ge\frac12$, and let $0<\eta\le U(b)$. In every economy each orbit of $T_\eta$ in $\Delta$ stays in a compact subset of $\Delta$.
+\end{lemma}
+\begin{proof}
+Write $z=\min_jp_j$ and $r_h=1-\sigma_h\le\frac12$. If $r_h\ge0$, the denominator in~\eqref{shares} is at most one.
+
+Let $\eta<1$. Consider a good $j$ with $p_j\le2z/(1-\eta)$. If $r_h\ge0$, household $h$ spends on it at least the share $\alpha_{hj}z^{r_h}\ge\alpha_{hj}z^{1/2}$. If
+$r_h<0$, the denominator is at most $z^{r_h}$ and the share is at least $\alpha_{hj}(2/(1-\eta))^{r_h}\ge\alpha_{hj}(2/(1-\eta))^{1-b}$. Since total income is one, total
+spending on the good is at least $c_\eta z^{1/2}$ with a constant $c_\eta>0$ that depends only on the economy and on $\eta$. So its next price is at least
+$\eta c_\eta z^{1/2}$, which is at least $2z$ for all sufficiently small $z$. Every other good keeps at least $(1-\eta)p_j>2z$. Hence sufficiently small minima at least
+double in one step. In general the next minimum is at least $(1-\eta)z$. So the minimum along an orbit is bounded away from zero.
+
+Let $\eta=1$. Then $b\le\frac32$ and $|r_h|\le\frac12$. If $r_h\ge0$, the share of any good $j$ is at least $\alpha_{hj}p_j^{r_h}\ge\alpha_{hj}z^{1/2}$. If $r_h<0$, the numerator in~\eqref{shares} is at least
+$\alpha_{hj}$ and the denominator at most $z^{-1/2}$. In both cases the next minimum is at least $c\,z^{1/2}$ with $c=\min_{h,j}\alpha_{hj}$, and the minimum along an orbit is again bounded away from
+zero.
+\end{proof}
+
+\subsection{The criterion at one scale}\label{sec:criterion}
+
+For $m\ge2$ let $\mathcal E_m(a,b)$ be the set of economies with $2\le n\le m$, $1\le H\le m$, all $w_{hj}\ge1/m$, all $\alpha_{hj}\ge1/m$ and all $\sigma_h\in[a,b]\cap[1/m,m]$.
+A probability measure $\mu$ on $\Delta$ is \emph{invariant} for an economy and a step $\eta$ if $T_\eta(p)$ has the distribution $\mu$ when $p$ has the distribution $\mu$. We
+consider invariant measures whose support satisfies
+\begin{equation}\label{support}
+ \min_jp_j\ge\frac1m,\qquad\norm{F(p)-p}_\infty\ge\frac1m .
+\end{equation}
+
+\begin{proposition}[Criterion at one scale]\label{prop:criterion}
+Let $0<a\le b$, $m\ge2$ and $0<\eta\le1$. The following are equivalent.
+\begin{enumerate}[label=(\roman*),nosep]
+\item Some economy in $\mathcal E_m(a,b)$ has an invariant probability measure for the step $\eta$ whose support satisfies~\eqref{support}.
+\item $\eta\in B_{m,d}(a,b)$ for every $d\ge1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof that (i) implies (ii)]
+Fix $d$. Round each probability vector in the data to denominator $N$ with error at most $1/N$ per coordinate: round down, then round up the necessary number of
+largest fractional parts, resolving ties by index. The bound $1/m$ is on the grid, so entries stay at least $1/m$. Round each elasticity and the step to a
+nearest grid point in its range; in particular $|\eta-t|\le1/N$. Every price $p$ in the support of $\mu$ is rounded in the same way to a grid price $p_g$.
+
+\emph{Discretization error.} If two lists of logarithms differ by at most $\zeta$ in the maximum norm, the normalized exponentials differ by at most $2\zeta$ in $\ell^1$ norm:
+integrate the derivative $s_j(\dot v_j-\sum_ks_k\dot v_k)$ along the segment. Before the floors are taken, the rounding changes $\log c_{hj}$ by at most
+\[
+ (m+m^2+\log m)/N ,
+\]
+because the derivative of the logarithm on $[1/m,1]$ is at most $m$ and $|1-\sigma_h|\le m$. On the grid $c_{hj}\ge m^{-(m+1)}$, so the floor loses at most the relative amount $1/N$ and adds at
+most $2/N$ to the logarithmic error. The incomes change by at most $(n+H)/N$ in total, by changing first the prices and then the columns of $w$. Consequently
+\[
+ \norm{F(p)-\widehat F(p_g)}_\infty\le\frac{2m+2(m+m^2+\log m+2)}N\le\frac{C-3}N .
+\]
+It follows that $\norm{(F(p)-p)-(\widehat F(p_g)-p_g)}_\infty\le(C-2)/N$ and $\norm{T_\eta(p)-y(p_g)}_\infty\le(C-2)/N$. By the first bound and~\eqref{support} each
+rounded support point is a node.
+
+\emph{Moments.} A monomial of degree at most $d$ on the unit cube has Lipschitz constant at most $d$ in the maximum norm, as one sees by changing its factors one at a time. Let
+$\mu_g$ be the image of $\mu$ under rounding. Invariance gives $\int T_\eta(p)^\nu\,d\mu=\int p^\nu\,d\mu$, so $\mu_g$ satisfies~\eqref{moments} with error at most
+$d(C-1)/N\le de$. Hence the interval around $t$ is kept, and it contains $\eta$. (Feasibility over the reals suffices, because a nonempty bounded polytope with rational data has a rational vertex.)
+\end{proof}
+
+\begin{proof}[Proof that (ii) implies (i)]
+For each $d$ choose the first grid economy and grid step $t_d$ with $|t_d-\eta|\le1/N$ in lexicographic order for which~\eqref{moments} is feasible, and the first feasible
+vertex. Regard its weights as a probability measure $\mu_d$ on the price simplex. Pass to a subsequence along which $n$ and $H$ are constant, the arrays converge and the measures converge
+weakly. This is possible because all these sets are compact. The limit is one economy with endowments and taste weights of at least $1/m$ and elasticities in
+$[a,b]\cap[1/m,m]$, also when $a=b$; so it lies in $\mathcal E_m(a,b)$. We have $t_d\to\eta$.
+
+On the compact set $\{\min_jp_j\ge1/m\}$ the unrounded maps of the grid economies converge uniformly to those of the limit economy, and the error of the floors tends to zero uniformly
+over grid prices. As $e\to0$, the node inequalities imply~\eqref{support} on the support of the limit measure $\mu$. For a fixed multi-index $\nu$ the bound
+$de=dC/(m2^d)$ tends to zero, so
+\[
+ \int T_\eta(p)^\nu\,d\mu(p)=\int p^\nu\,d\mu(p).
+\]
+Polynomials are dense in the continuous functions on the closed simplex. Hence $\mu$ is invariant.
+\end{proof}
+
+\begin{corollary}[A finite bound from one missing interval]\label{cor:finite}
+If $\eta\notin B_{m,d}(a,b)$ for some $d$, then no orbit of an economy in $\mathcal E_m(a,b)$ has $N=m2^d$ consecutive prices that satisfy~\eqref{support}.
+\end{corollary}
+\begin{proof}
+Otherwise put mass $1/N$ on each of these prices, adding the masses of repeated points, and round as in the first part of the last proof. Before rounding, each difference of moments telescopes
+and has absolute value at most $1/N$. Rounding contributes at most $d(C-1)/N$. The total is at most $dC/N=de$, so $\eta\in B_{m,d}(a,b)$.
+\end{proof}
+
+\begin{lemma}\label{lem:support}
+If $\mu$ is invariant for an economy and a step $\eta\in(0,1]$ and its support satisfies~\eqref{support}, then no orbit that starts in the support converges.
+\end{lemma}
+\begin{proof}
+The support is compact and $T_\eta$ maps it into itself; otherwise a neighborhood of some point of the support, which has positive measure, would be mapped into a set of measure zero. So every
+price along the orbit lies in the support, and each price change $\norm{T_\eta(p)-p}_\infty=\eta\norm{F(p)-p}_\infty$ is at least $\eta/m$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:exact}}\label{sec:proofexact}
+
+For $a<\frac12$ the set is empty by Theorem~\ref{thm:nec}(a). Let $a\ge\frac12$. By Theorem~\ref{thm:nec}, $\cS(a,b)\subseteq(0,U(b)]$, and by Theorem~\ref{thm:four} no step in $\mathrm H_4$ belongs to
+$\cS(a,b)$ when $[a,b]$ meets $\Sigma_4$. So $\cS(a,b)\subseteq\cC^-(a,b)$. Fix $\eta\in\cC^-(a,b)$. By Theorem~\ref{thm:local} the clearing price is unique in every economy of the class. By
+Proposition~\ref{prop:criterion} it remains to show that $\eta\notin\cS(a,b)$ if and only if, for some $m$, statement (i) of the proposition holds.
+
+If (i) holds for some $m$, then by Lemma~\ref{lem:support} an orbit of an economy in $\mathcal E(a,b)$ does not converge, and $\eta\notin\cS(a,b)$.
+
+Conversely, recall that $a\ge\frac12$ and $0<\eta\le U(b)$, and let $p_0\in\Delta$ be the start of an orbit that does not converge to the clearing price $p^*$ of some economy in $\mathcal E(a,b)$. By Lemma~\ref{lem:interior} the orbit stays in a compact subset
+of $\Delta$. Its set $A$ of accumulation points is compact and does not contain $p^*$, because an orbit that enters a sufficiently small neighborhood of the locally attracting price $p^*$
+converges to it. As $p^*$ is the only zero of $F(p)-p$, the norm $\norm{F(p)-p}_\infty$ has a positive minimum on $A$. Let $\mu$ be a weak limit point of the averages
+\[
+ \frac1k\sum_{l=0}^{k-1}\delta_{T_\eta^l(p_0)} .
+\]
+For each continuous test function, the averages before and after one application of $T_\eta$ differ by the difference of two endpoint values divided by $k$. So $\mu$ is invariant. Outside any neighborhood of $A$ there are only
+finitely many points of the orbit, so $\mu$ is supported in $A$. Choose $m$ so large that it bounds $n$ and $H$, that $1/m$ is a lower bound for all endowments, taste weights and elasticities, that $m$ is an
+upper bound for the elasticities, and that~\eqref{support} holds on $A$. Then (i) holds at this $m$. \hfill$\qed$
+
+\subsection{Reading the test}\label{sec:reading}
+
+\paragraph{Order of the quantifiers.}
+A step $\eta\in\cC^-(a,b)$ fails if there is one scale $m$ at which it lies in $B_{m,d}(a,b)$ for all depths $d$. It works if at each scale $m$ it is missing at some depth. An equivalent form
+intersects, for each $m$, the first $d$ lists and lets $d$ increase: $\eta$ works if and only if for every $m$ it drops out of these decreasing intersections after finitely many steps. By
+Corollary~\ref{cor:finite} one missing interval already bounds, uniformly over all economies of scale $m$, how long an orbit can stay away from the clearing price in the sense of~\eqref{support}.
+
+\paragraph{A non-convergent economy from the lists.}
+If $\eta\in(0,1]$ lies in all lists at some scale $m$, then the proof produces a fixed economy and a starting price that never converges. No single solution of~\eqref{moments} needs to be invariant; the counterexample is a
+limit. The choice can be made without arbitrary selections. Take the first dimensions that occur infinitely often. Use the arrays and all monomial moments, in a fixed order, as bounded coordinates. At stage
+$k$ bisect the current closed ranges of the first $k$ coordinates and keep the first product of halves that contains infinitely many of the current indices. Increasing indices along these nested sets give a limit, which is
+unique because the moments determine the measure. Start at the lexicographic minimum of its compact support. This construction has no known rate and no finite stopping rule.
+
+\paragraph{Scope.}
+The invariant measures in Proposition~\ref{prop:criterion} may have infinite support. So the characterization covers every way in which convergence can fail, and not only periodic orbits. The program
+\prog{interval_lists.py} implements Definition~\ref{def:lists} for small $m$ and $d$. It illustrates the definition and does not exhaust the test.
+
+\section{Global bounds and further counterexamples}\label{sec:bounds}
+
+\subsection{Necessity: proof of Theorem~\ref{thm:nec}}\label{sec:necessity}
+
+Both parts use one family of mirror-image economies with two goods and two households. For $\sigma>0$, $\beta\in(-1,1)$ and $\delta\in(0,\frac12)$ let $\sigma_1=\sigma_2=\sigma$ and
+\begin{equation}\label{mirror}
+ w_1=(1-\delta,\delta),\quad w_2=(\delta,1-\delta),\qquad
+ \alpha_1=\Bigl(\frac{1+\beta}2,\frac{1-\beta}2\Bigr),\quad \alpha_2=\Bigl(\frac{1-\beta}2,\frac{1+\beta}2\Bigr).
+\end{equation}
+Each household owns mostly one good, and $\beta$ measures how far its spending tilts toward this good ($\beta>0$) or toward the other good ($\beta<0$). At $p^*=(\frac12,\frac12)$ the
+shares equal the taste weights, and $p^*$ is a clearing price. Write $f(x)=T_\eta(x,1-x)_1$. By symmetry $f(1-x)=1-f(x)$.
+
+Lemma~\ref{lem:form} below gives the derivative at $p^*$. In the notation of Section~\ref{sec:coords} the vector $y=(1,-1)$ has $(Ry)_1=\beta=-(Ry)_2$, $(\Omega y)_1=1-2\delta=-(\Omega y)_2$ and
+$\Var_h(y)=1-\beta^2$. Hence $\Jq y=\zeta y$ with
+\begin{equation}\label{zeta}
+ \zeta=\beta(1-2\delta)-(\sigma-1)(1-\beta^2),\qquad f'(\tfrac12)=1-\eta+\eta\,\zeta .
+\end{equation}
+
+\begin{proof}[Proof of (a)]
+Let $a<\frac12$, $\sigma=a$ and $\beta=\frac1{2(1-a)}\in(\frac12,1)$. At $\delta=0$ the right side of~\eqref{zeta} equals $(1-a)+\frac1{4(1-a)}>1$ by the inequality of arithmetic and geometric means, which is
+strict because $1-a\ne\frac12$. Choose $\delta>0$ so small that still $\zeta>1$. Let $\varphi(x)=F_1(x,1-x)-x$. Then $\varphi(\frac12)=0$ and $\varphi'(\frac12)=\zeta-1>0$, so $\varphi>0$ just to the right of $\frac12$. Near $x=1$
+we have, by~\eqref{walras} and because the denominators in~\eqref{shares} are at most one for $a<1$,
+\[
+ 1-F_1(x,1-x)\ge\min_hs_{h2}(x,1-x)\ge\min_{h}\alpha_{h2}\,(1-x)^{1-a},
+\]
+which exceeds $1-x$ when $x$ is close to one. So $\varphi<0$ near one, and $\varphi(x')=0$ for some $x'\in(\frac12,1)$. By symmetry $1-x'$ is a zero as well. Thus $(x',1-x')$, $(\frac12,\frac12)$ and $(1-x',x')$ are three
+distinct clearing prices. Each is a fixed point of $T_\eta$ for every $\eta$, so no single limit serves all starts.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Let $b>\frac32$, $U(b)<\eta\le1$, $\sigma=b$ and $\beta=-\frac1{2(b-1)}\in(-1,0)$. Then
+\[
+ 1-\zeta=b+\frac1{4(b-1)}-\frac\delta{b-1}=\frac2{U(b)}-\frac\delta{b-1} .
+\]
+Since $\eta>U(b)$, we can fix $\delta\in(0,\frac12)$ so small that $\eta(1-\zeta)>2$, that is, $f'(\frac12)<-1$. By Theorem~\ref{thm:local} the price $p^*=(\frac12,\frac12)$ is the only clearing price, so $\frac12$ is the only fixed
+point of $f$ in $(0,1)$.
+
+\emph{Almost no orbit converges.} Choose $\Gamma>1$ and $\varepsilon>0$ with $|f(x)-\frac12|\ge\Gamma|x-\frac12|$ for $|x-\frac12|<\varepsilon$. If $f^k(x_0)\to\frac12$, the orbit is eventually within $\varepsilon$ of $\frac12$, where each step multiplies the distance by
+at least $\Gamma$; so $f^k(x_0)=\frac12$ for some $k$. The map $f:(0,1)\to(0,1)$ is real-analytic and not constant. So each preimage $f^{-1}(\{x\})$ is a discrete subset of $(0,1)$ and hence countable, and $\bigcup_kf^{-k}(\{\frac12\})$ is
+countable. For every other start the orbit does not converge to $p^*$.
+
+\emph{An orbit of period two.} The function $f(x)+x-1$ vanishes at $\frac12$, has a negative derivative there, and so is negative just to the right of $\frac12$. As $x\to1$ the shares spent on good 1 tend to zero, because $b>1$. If
+$\eta<1$, the function tends to $1-\eta>0$. If $\eta=1$ and $b<2$, then $f(x)$ is asymptotic to a positive constant times $(1-x)^{b-1}$, which exceeds $1-x$ near one. In both cases there is a zero $x'\in(\frac12,1)$. Then
+$f(x')=1-x'$ and $f(1-x')=x'$.
+
+\emph{The full step for $b\ge2$.} Take one household with endowment $(1,1)$, equal taste weights and elasticity $b$, and $\eta=1$. The logarithm of the odds, $\ell=\log(x/(1-x))$, follows $\ell\mapsto(1-b)\ell$. Every $\ell_0\ne0$ gives
+an orbit of period two for $b=2$, and prices that alternate and approach opposite boundary points for $b>2$.
+\end{proof}
+
+The two constructions show where each threshold comes from. In part (a) households spend more on their own good than on the other good and substitute little. A higher price of a good then raises the income of its main buyer by more
+than substitution lowers demand. In part (b) they spend more on the other good than on their own and substitute strongly, so the income effect and the substitution effect both push demand against the price change, and a large step
+overshoots. As $\delta\downarrow0$ the choice $\beta=-1/(2(b-1))$ maximizes the overshoot. It is feasible only when $b>\frac32$, which is why the formula for $U$ changes there; the two branches meet with the same first derivative. At $\eta=U(b)$ the construction would need $\delta=0$, which is outside the class of strictly positive
+endowments, and Theorem~\ref{thm:notwo} shows that no orbit of period two exists there in any dimension.
+
+\paragraph{A rational orbit of period two.}
+For one household with equal weights, endowment $(1,1)$ and $b=3$, the shares at $(\frac34,\frac14)$ are $(\frac1{10},\frac9{10})$. With $\eta=\frac{10}{13}>U(3)=\frac{16}{25}$ the next price is exactly $(\frac14,\frac34)$, and by symmetry the
+update returns to $(\frac34,\frac14)$. The measure with mass $\frac12$ at each of the two prices satisfies the moment conditions~\eqref{moments} with error zero in every degree before rounding. It serves as a test case for the programs.
+
+\subsection{Rotating orbits when elasticities lie below one half}\label{sec:rotating}
+
+For $a<\frac12$ no step works because clearing prices need not be unique. The failure is not only one of selection between several clearing prices: at every step size there are also orbits that never settle.
+
+\begin{proposition}\label{prop:rotating}
+Let $0<\sigma<\frac12$ and $0<\eta\le1$. For all sufficiently large $n$, with a bound that depends on $\sigma$ and $\eta$, there is an economy with $n$ goods, $n$ households and $\sigma_h=\sigma$ for all $h$ in which $T_\eta$ has an orbit of least period $n$.
+\end{proposition}
+\begin{proof}
+Index goods and households modulo $n$. Put
+\[
+ t=\sqrt{\sigma/(1-\sigma)}<1,\qquad \chi=\sigma+(1-\sigma)t^2=2\sigma,\qquad c=\chi/t=2\sqrt{\sigma(1-\sigma)}<1 .
+\]
+Let the taste matrix be $\alpha=tI+(1-t)\one\one^\tr/n$ and let the endowment matrix $w$ be circulant, positive and doubly stochastic. The uniform price clears the market. In coordinates $\xi=np-\one$ let
+$f_w(\xi)=nT_\eta((\one+\xi)/n)-\one$. By Lemma~\ref{lem:form}, on vectors with mean zero,
+\[
+ Df_w(0)=(1-\eta\chi)I+\eta t\,w .
+\]
+Write $(S\xi)_j=\xi_{j+1}$, $\omega=\exp(2\pi\ii/n)$ and $e_l=(\omega^{lj})_j$, and put $z_*=c+(\omega-1)/(\eta t)$. If $w e_1=z_*e_1$, then $Df_w(0)e_1=\omega e_1=Se_1$.
+
+\emph{Strictly positive endowments.} The series $1+2\sum_{l\ge1}c^l\cos(l\vartheta)=(1-c^2)/|1-ce^{\ii\vartheta}|^2$ is at least $(1-c)/(1+c)$. Choose $K\ge2$ such that the tail $2c^{K+1}/(1-c)$ is smaller than half of this bound. For $n>2K+2$ let
+\[
+ w_{hj}(z)=\frac1n\Bigl[1+2\operatorname{Re}\Bigl(z\,\omega^{-(j-h)}+\sum_{l=2}^Kc^l\omega^{-l(j-h)}\Bigr)\Bigr].
+\]
+Take $n$ so large that $2|z_*-c|<(1-c)/(2(1+c))$. Then all entries are positive for $z$ near $z_*$. Rows and columns sum to one. The eigenvalue on $e_1$ is $z$, on the conjugate mode it is $\bar z$, and all other nonconstant modes
+have real eigenvalues between $0$ and $c^2<c$.
+
+\emph{An exact nonlinear orbit.} Let $e=e_1+\bar e_1$, and let $y$ vary in the real mean-zero complement of the first pair of Fourier modes. We solve
+\[
+ \varepsilon^{-1}\bigl[f_{w(z)}(\varepsilon(e+y))-S\,\varepsilon(e+y)\bigr]=0
+\]
+for $(z,y)$. The left side extends smoothly to $\varepsilon=0$, by integrating the derivative along the segment, and vanishes at $(\varepsilon,z,y)=(0,z_*,0)$. Its derivative there in $(\operatorname{Re}z,\operatorname{Im}z,y)$ is invertible: an increment of $z$
+gives $\eta t$ times this increment on the first mode and the conjugate on the opposite mode, and on the complement the derivative is $Df_{w(z_*)}(0)-S$. The latter is invertible because the eigenvalues of $Df_{w(z_*)}(0)$ on the complement are real,
+at least $1-\eta\chi\ge0$ and at most $1-\eta\chi+\eta tc^2<1$, while $S$ has eigenvalues of modulus one on the same modes. The implicit function theorem gives a solution for every sufficiently small $\varepsilon>0$. Fix one, with its endowment matrix. The price
+$p=(\one+\varepsilon(e+y))/n$ is positive, and $T_\eta(p)=Sp$. The economy is circulant, so $T_\eta$ commutes with $S$, and the orbit of $p$ is $p,Sp,S^2p,\dots$. Its first Fourier mode is not zero, so its least period is $n$.
+\end{proof}
+
+\subsection{Elasticities of at least one: proof of Theorem~\ref{thm:power}}\label{sec:power}
+
+\begin{proof}[Proof of (a)]
+Let $1\le a\le b$, $\eta_0=L(b)$ and $k=3b-2$. The clearing price $p^*$ is unique by Theorem~\ref{thm:local}. With $x_j=p_j/p^*_j$ put
+\[
+ \Phi(p)=\sum_jp^*_j\,x_j^{-k} .
+\]
+For a household $h$ write $\sigma=\sigma_h$, $u=(\Omega x)_h$, $M=\E_h[x^{1-\sigma}]$ and $g_h(x)=(u/M)\,x^{-\sigma}$, a function on goods. By Lemma~\ref{lem:rel} the new ratio at good $j$ is the average, with the probabilities $\lambda_{hj}$, of
+$x_j(1-\eta+\eta g_h(x_j))$. We shall prove, for $0<\eta\le\eta_0$, the bound
+\begin{equation}\label{rowbound}
+ \E_h\bigl[(x(1-\eta+\eta g_h(x)))^{-k}\bigr]\le(1-\eta)\,\E_h[x^{-k}]+\eta\,u^{-k}
+\end{equation}
+for every household. Convexity of $x\mapsto x^{-k}$ at each good, \eqref{ids} and~\eqref{rowbound} then give
+\[
+ \Phi(T_\eta(p))\le(1-\eta)\Phi(p)+\eta\sum_hi_h(\Omega x)_h^{-k}<\Phi(p)\qquad(p\ne p^*).
+\]
+The last inequality is Jensen's inequality for the rows $\omega_h$. It is strict because these rows have full support and $x$ is not constant. The sublevel sets of $\Phi$ in $\Delta$ are compact. By monotone convergence of $\Phi$ along the orbit and
+continuity, $\Phi(T_\eta(\bar p))=\Phi(\bar p)$ at every accumulation point $\bar p$, so $\bar p=p^*$, and the orbit converges to $p^*$.
+
+\emph{Reduction of~\eqref{rowbound} to a scalar inequality.} First let $\eta=\eta_0$. Put $A=1-\eta_0$, $v=1-1/\sigma$ and $Z=\E_h[x^{-k}]$. Under the probability with density $x^{-k}/Z$ relative to $s^*_h$ let $B$ and $C_1$ be the
+expectations of $g_h^{-k/\sigma}$ and $g_h^{-k/\sigma+v}$. Substitution gives
+\[
+ B=\frac{(u/M)^{-k/\sigma}}Z,\qquad C_1=\frac{(u/M)^{-k/\sigma+v}M}Z,\qquad \frac{B^{k+1}}{C_1^k}=\frac{u^{-k}}Z .
+\]
+Since $(k+1)B-kC_1\le B^{k+1}/C_1^k$, the bound~\eqref{rowbound} at $\eta_0$ follows by averaging the inequality~\eqref{scalar} below at $d=g_h(x)$. For $0<\eta<\eta_0$ write the update at $\eta$ as a convex combination of the identity and the update at $\eta_0$ and use
+convexity once more.
+
+\emph{The scalar inequality.} Put $V=1-1/b$. Then $A=V^2$ and $\eta_0=1-V^2$. We claim that for all $d>0$ and $0\le v\le V$
+\begin{equation}\label{scalar}
+ (A+\eta_0d)^{-k}\le A+\eta_0\bigl[(k+1)d^{-k(1-v)}-k\,d^{-k(1-v)+v}\bigr].
+\end{equation}
+The derivative of the right side with respect to $v$ is $\eta_0k(k+1)d^{-k(1-v)}(\log d)(1-d^v)\le0$. So it suffices to take $v=V$. If $V=0$, \eqref{scalar} is an equality. Let $v=V>0$ from now on, and put $Q=k+1=(2+v)/(1-v)$. Note that $k(1-v)=1+2v$.
+Let $G(d)$ be the right side of~\eqref{scalar} minus the left side. Dividing $G'(d)$ by the positive factor $\eta_0kd^{-2-2v}$ gives
+\[
+ \psi(d)=\frac{d^{2+2v}}{(A+\eta_0d)^Q}-(2+v)+(1+v)d^v ,
+\]
+and
+\[
+ \psi'(d)=v(1+v)d^{v-1}\left[1-\frac{d^{2+v}\,((1+2v)d-2v)}{(A+\eta_0d)^{Q+1}}\right].
+\]
+If $(1+2v)d-2v\le0$, the bracket is positive. Otherwise give the numbers $d$, $(1+2v)d-2v$ and $1$ the weights $2+v$, $1$ and $Q-2-v\ge0$. The weights sum to $Q+1=3/(1-v)$, and the weighted arithmetic mean is
+\[
+ \frac{(3+3v)d+Q-2-3v}{Q+1}=v^2+(1-v^2)d=A+\eta_0d .
+\]
+The weighted inequality of arithmetic and geometric means makes the bracket nonnegative. So $\psi$ is nondecreasing, and $\psi(1)=0$. Hence $G$ has its minimum at $d=1$, where $G(1)=0$. This proves~\eqref{scalar}.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Let $0<\eta\le1/b$, $p\in\Delta$, $p\ne p^*$, and $x=p/p^*$. Let $z=\min_jx_j$. Fix a good $k$ and put $y=x_k/z\ge1$. Since $x$ is not constant and $\omega_h$ has full support, $(\Omega x)_h>z$ for every $h$. Since $\sigma_h\ge1$ and $x_j\ge z$, we have
+$\E_h[x^{1-\sigma_h}]\le z^{1-\sigma_h}$, and so $x_k^{1-\sigma_h}/\E_h[x^{1-\sigma_h}]\ge y^{1-\sigma_h}\ge y^{1-b}$. By Lemma~\ref{lem:rel} and $\sum_h\lambda_{hk}=1$,
+\[
+ \frac{T_\eta(p)_k}{p^*_k}>z\,\gamma(y),\qquad\gamma(y)=(1-\eta)y+\eta y^{1-b} .
+\]
+Here $\gamma(1)=1$ and $\gamma'(y)=1-\eta-\eta(b-1)y^{-b}\ge1-\eta b\ge0$ for $y\ge1$. So every new ratio exceeds $z$.
+\end{proof}
+
+Part (b) is the discrete form of the classical argument for gross substitutes: the good that is cheapest relative to its clearing value is in excess demand, and the bound on the step prevents every other price from falling below
+the current minimum. The argument needs both hypotheses. For $\eta b>1$ the lowest relative price is no longer monotone. Take one household with $\sigma=b$ and two goods with $p^*_2/p^*_1<\eta b-1$. Near $p^*$ the linearization is
+multiplication by $1-\eta b<0$, and a price vector with good 2 slightly dear is sent to one with a lower minimum. Convergence itself persists up to $L(b)\ge1/b$, by the different function in (a). For $\sigma_h<1$ the
+bound on the shares reverses. The proof of (a) also uses $\sigma_h\ge1$. For $v<0$ inequality~\eqref{scalar} fails as $d\to0$, so this Lyapunov function gives no guarantee when some elasticity is below one.
+
+\subsection{No orbit of period two: proof of Theorem~\ref{thm:notwo}}\label{sec:notwo}
+
+Suppose that $T_\eta(p)=q$ and $T_\eta(q)=p$ for two distinct $p,q\in\Delta$, with $0<\eta\le U(b)$. Set $P=F(p)$, $Q=F(q)$ and
+\[
+ t=\frac\eta{2-\eta}\in(0,1],\qquad K=\frac{1+\sqrt{1-t^2}}t\ge1,\qquad m_j=\frac{p_j+q_j}2,\qquad g_j=\frac{P_j-Q_j}{P_j+Q_j} .
+\]
+Adding and subtracting the two updates gives
+\[
+ P_j=m_j(1+g_j),\qquad Q_j=m_j(1-g_j),\qquad p_j=m_j(1-tg_j),\qquad q_j=m_j(1+tg_j).
+\]
+Put $G_j=\operatorname{artanh}(tg_j)$ and $\lambda_j=\exp(-KG_j)$. Then $\sqrt{p_jq_j}=m_j/\cosh G_j$ and $p_j=\sqrt{p_jq_j}\,e^{-G_j}$.
+
+\emph{The role of the bound on $\eta$.} We have $K\ge2(b-1)$. For $b\le\frac32$ this follows from $K\ge1$. For $b>\frac32$ it is equivalent to $\eta\le U(b)$, because $K+1/K=2/t=4/\eta-2$ and $\kappa\mapsto\kappa+1/\kappa$ is increasing for $\kappa\ge1$. For a household let
+$\beta=\sigma_h-1\in(-1,b-1]$. Then $|K-\beta|\ge|\beta|$.
+
+\emph{A lower bound.} Put $a_j=\alpha_{hj}(p_jq_j)^{-\beta/2}$. The shares $s_{hj}(p)$ and $s_{hj}(q)$ are proportional to $a_je^{\beta G_j}$ and $a_je^{-\beta G_j}$. The product $\bigl(\sum_ja_je^{\kappa G_j}\bigr)\bigl(\sum_ja_je^{-\kappa G_j}\bigr)$ is
+nondecreasing in $|\kappa|$, as one sees by pairing terms into hyperbolic cosines. Hence
+\[
+ \Bigl(\sum_js_{hj}(p)\lambda_j\Bigr)\Bigl(\sum_js_{hj}(q)/\lambda_j\Bigr)\ge1 .
+\]
+By the inequality of arithmetic and geometric means and the Cauchy--Schwarz inequality, which is strict because endowments are positive and $p,q$ are not proportional,
+\[
+ \frac12\sum_j\bigl(P_j\lambda_j+Q_j/\lambda_j\bigr)\ge\sum_h\sqrt{I_h(p)I_h(q)}>\sum_h\sum_jw_{hj}\sqrt{p_jq_j}=\sum_j\sqrt{p_jq_j} .
+\]
+
+\emph{An upper bound.} The left side equals $\sum_jm_j\bigl(\cosh KG_j-g_j\sinh KG_j\bigr)$. We claim that
+\[
+ \cosh KG-g\sinh KG\le\frac1{\cosh G}\qquad\text{when }tg=\tanh G .
+\]
+Multiplication by $2t\cosh G$ turns this into
+\[
+ (1+t)\bigl(\cosh((K-1)G)-1\bigr)\le(1-t)\bigl(\cosh((K+1)G)-1\bigr).
+\]
+For $t=1$ we have $K=1$ and both sides vanish. For $t<1$ the coefficients of $G^2$ on the two sides agree, because $t(K^2+1)=2K$, and every higher even power has the larger coefficient on the right. This proves the claim. Summing over goods gives
+$\frac12\sum_j(P_j\lambda_j+Q_j/\lambda_j)\le\sum_j\sqrt{p_jq_j}$, a contradiction. \hfill$\qed$
+
+\subsection{A test for longer periods: proof of Theorem~\ref{thm:periods}}\label{sec:periods}
+
+Let $p_{t+k}=p_t$ for all $t\in\mathbb Z/k\mathbb Z$. Put $X_{tj}=\log p_{tj}$ and $\Lambda_{tj}=\exp\bigl(((\Pi-S)X)_{tj}\bigr)$, where $\Pi$ and $S$ act on the time index. Write $\gm$ for the geometric mean over dates, so that $p_{t+1,j}\Lambda_{tj}=\gm p_{\cdot j}$. Fix a
+household and $r=1-\sigma_h$. Since $S\Pi=\Pi S=\Pi$, the rows and columns of $P_r$ sum to one and
+\[
+ P_r\,(rI+\Pi-S)=rI .
+\]
+The function $\phi_h(v)=\log\sum_j\alpha_{hj}e^{v_j}$ is convex, because its Hessian is a covariance matrix. If $P_r$ has nonnegative entries, Jensen's inequality applied to the rows of $(rI+\Pi-S)X$ gives, after summation over dates,
+\[
+ \sum_t\phi_h(rX_t)\le\sum_t\phi_h\bigl(rX_t+((\Pi-S)X)_t\bigr),\qquad\text{that is,}\qquad\prod_t\Bigl(\sum_js_{hj}(p_t)\Lambda_{tj}\Bigr)\ge1 .
+\]
+Hence
+\[
+ \frac1k\sum_{t,j}F_j(p_t)\Lambda_{tj}\ \ge\ \sum_h\gm I_h(p_\cdot)\ \ge\ \sum_j\gm p_{\cdot j} .
+\]
+For the second inequality divide the contributions $w_{hj}p_{tj}$ by $I_h(p_t)$, apply the inequality of geometric and arithmetic means to each of these shares over time, sum over $j$ and then over $h$. Equality would make every share constant over time, and then the normalized
+prices would be constant. So the second inequality is strict for a nonconstant orbit.
+
+In the other direction $k^{-1}\sum_tp_{tj}\Lambda_{tj}=\gm p_{\cdot j}\cdot k^{-1}\sum_tp_{tj}/p_{t+1,j}\ge\gm p_{\cdot j}$, because the ratios have product one. Substituting $F(p_t)=(p_{t+1}-(1-\eta)p_t)/\eta$ gives
+\[
+ \frac1k\sum_{t,j}F_j(p_t)\Lambda_{tj}\le\frac1\eta\sum_j\bigl(\gm p_{\cdot j}-(1-\eta)\gm p_{\cdot j}\bigr)=\sum_j\gm p_{\cdot j} .
+\]
+So the orbit is constant. \hfill$\qed$
+
+\begin{proof}[Proof of Corollary~\ref{cor:three}]
+For $k=3$ we have $(rI-S)^{-1}=-(r^2I+rS+S^2)/(1-r^3)$, and the entries of each row of $P_r$ are, in some order,
+\[
+ \frac1{3(1-r)}-\frac{r^l}{1-r^3},\qquad l=1,2,3 .
+\]
+Here $r=1-\sigma_h\in[-\frac12,\frac12]$. For $0\le r\le\frac12$ the smallest entry is the one with $l=1$, and it is nonnegative because $1+r+r^2-3r=(1-r)^2\ge0$. For $-\frac12\le r<0$ the smallest entry is the one with $l=2$, and it is nonnegative because
+$1+r+r^2-3r^2=(1-r)(1+2r)\ge0$. Theorem~\ref{thm:periods} applies.
+\end{proof}
+
+At $k=4$ and $r=-\frac12$ the matrix $P_r$ has a negative entry, in agreement with Theorem~\ref{thm:four}. An orbit that does not converge need not be periodic, so excluding periods does not by itself give convergence.
+
+\subsection{Small steps: proof of Theorem~\ref{thm:small}}\label{sec:small}
+
+\emph{Entry into a common compact set.} Let $z=\min_jp_j$. Every good with price at most $2z$ receives total spending of at least $c_m\sqrt z$: for $\sigma_h\le1$ its share is at least $\frac1mz^{1-\sigma_h}\ge\frac1m\sqrt z$, and for $\sigma_h>1$ it is at least
+$\frac1m2^{1-\sigma_h}\ge c_m$. If $z\le2\kappa=c_m^2/4$, this spending is at least $2z$, so the next price is at least $(1-\eta)z+2\eta z=(1+\eta)z$. A good with price above $2z$ keeps at least $2(1-\eta)z\ge(1+\eta)z$, since $\eta\le\frac13$. So below the threshold $2\kappa$ the minimum
+grows by a factor of at least $1+\eta$. Above it the next minimum is at least $(1-\eta)z>\kappa$. The set $\Delta_\kappa=\{p\in\Delta:\min_jp_j\ge\kappa\}$ is therefore forward invariant, and every orbit enters it in finite time. The unique clearing price $p^*$ lies in it.
+
+\emph{A strict increase.} With $x_j=p_j/p^*_j$ put
+\[
+ \zeta_j=\sqrt{x_j},\qquad v_h=\sqrt{(\Omega x)_h},\qquad \Psi(p)=\sum_jp^*_j\zeta_j=\sum_j\sqrt{p^*_jp_j}\le1 .
+\]
+For each household $\E_h[\zeta^{1-2\sigma_h}]\,\E_h[\zeta]\ge\E_h[\zeta^{2-2\sigma_h}]$, because $\zeta^{1-2\sigma_h}$ is nonincreasing in $\zeta$ for $\sigma_h\ge\frac12$ and so has a nonpositive covariance with $\zeta$. By Lemma~\ref{lem:rel} and
+$v_h^2/(R\zeta)_h\ge2v_h-(R\zeta)_h$,
+\[
+ \sum_j\frac{F_j(p)}{\zeta_j}=\sum_hi_hv_h^2\,\frac{\E_h[\zeta^{1-2\sigma_h}]}{\E_h[\zeta^{2-2\sigma_h}]}\ge\sum_hi_h\frac{v_h^2}{(R\zeta)_h}\ge2\sum_hi_hv_h-\Psi(p).
+\]
+Hence
+\[
+ \nabla\Psi(p)\cdot(F(p)-p)=\frac12\Bigl(\sum_j\frac{F_j(p)}{\zeta_j}-\Psi(p)\Bigr)\ge\sum_hi_hv_h-\Psi(p)\ge\frac{\kappa^{3/2}}{8m}\norm{p-p^*}_2^2 .
+\]
+For the last step note that $\sum_hi_h(\Omega\zeta)_h=\Psi(p)$ and that $x_j\le1/\kappa$ on $\Delta_\kappa$, where the second derivative of the square root is at most $-\kappa^{3/2}/4$. So the Jensen gap at household $h$ is at least $\kappa^{3/2}/8$ times the variance of $x$ under $\omega_h$. Since
+$\omega_{hj}\ge p^*_j/m$, this variance is at least $1/m$ times the variance under $p^*$, which is $\sum_j(p_j-p^*_j)^2/p^*_j\ge\norm{p-p^*}_2^2$.
+
+\emph{The second-order term.} On $\Delta_\kappa$ the map $p\mapsto F(p)-p$ has Euclidean Lipschitz constant at most $\ell_m$: the incomes change by at most $\sqrt m\,\norm{\Delta p}_2$ in total, and the shares of each household change by at most
+$(2m/\kappa)\norm{\Delta p}_2$ in $\ell^1$ norm, by the derivative of normalized exponentials used in Section~\ref{sec:criterion}. The Hessian of $\Psi$ has norm at most $1/(4\kappa^{3/2})$ on $\Delta_\kappa$. By Taylor's theorem,
+\[
+ \Psi(T_\eta(p))-\Psi(p)\ge\Bigl(\frac{\eta\,\kappa^{3/2}}{8m}-\frac{\eta^2\ell_m^2}{8\kappa^{3/2}}\Bigr)\norm{p-p^*}_2^2\ge\frac{\eta\,\kappa^{3/2}}{16m}\norm{p-p^*}_2^2 ,
+\]
+where the last inequality is $\eta\le\kappa^3/(2m\ell_m^2)$. As $\Psi\le1$, the sum of $\norm{p_t-p^*}_2^2$ along the orbit is finite, and the orbit converges to $p^*$. \hfill$\qed$
+
+\medskip
+By Proposition~\ref{prop:criterion} and Lemma~\ref{lem:support}, for $a\ge\frac12$ the union over $d$ at scale $m$ in Theorem~\ref{thm:exact} therefore already contains $(0,\gamma_m]$.
+
+\section{Local analysis and two goods}\label{sec:local}
+
+\subsection{The linearized map}\label{sec:linear}
+
+Keep the notation of Section~\ref{sec:coords} for a fixed clearing price $p^*$. On vectors indexed by goods, real or complex, use the inner product and norm
+\[
+ \ip yv=\sum_jp^*_j\,\overline{y_j}\,v_j,\qquad\norm v^2=\ip vv .
+\]
+By~\eqref{ids},
+\begin{equation}\label{norms}
+ \norm v^2=\sum_hi_h\,\E_h|v|^2=\sum_hi_h\,(\Omega|v|^2)_h .
+\end{equation}
+Let $\Jq$ be the derivative of $x\mapsto(F_j(p)/p^*_j)_j$ at $x=\one$, where $p_j=p^*_jx_j$. Let $E_0=\{v:\ip{\one}v=0\}$. The tangent space $\{\xi:\sum_j\xi_j=0\}$ corresponds to $E_0$ under $\xi_j=p^*_jv_j$, and $DT_\eta(p^*)$ on it is
+conjugate to $(1-\eta)I+\eta\Jq$ on $E_0$.
+
+\begin{lemma}[Form identity]\label{lem:form}
+For all complex vectors $y,v$ on goods,
+\[
+ \ip y{\Jq v}=\sum_hi_h\Bigl[\overline{(Ry)_h}\,(\Omega v)_h-(\sigma_h-1)\Cov_h(y,v)\Bigr],\qquad
+ \Cov_h(y,v)=\E_h[\bar yv]-\overline{(Ry)_h}\,(Rv)_h .
+\]
+Moreover $\Jq\one=\one$ and $\Jq E_0\subseteq E_0$.
+\end{lemma}
+\begin{proof}
+Differentiating~\eqref{rel} at $x=\one$ gives $\Jq_{jk}=\sum_h\lambda_{hj}\bigl[\omega_{hk}+(1-\sigma_h)(\mathbf 1_{j=k}-s^*_{hk})\bigr]$. Hence
+\[
+ \ip y{\Jq v}=\sum_jp^*_j\bar y_j\sum_h\lambda_{hj}\bigl[(\Omega v)_h+(1-\sigma_h)(v_j-(Rv)_h)\bigr],
+\]
+and $p^*_j\lambda_{hj}=i_hs^*_{hj}$ gives the formula. The rows of $\Jq$ sum to one. Taking $y=\one$ gives $\ip{\one}{\Jq v}=\sum_hi_h(\Omega v)_h=\ip{\one}v$ by~\eqref{ids}, so $E_0$ is invariant.
+\end{proof}
+
+The identity separates an income term, the product of a spending average and an endowment average, from a substitution term, a covariance scaled by $\sigma_h-1$. Both thresholds come from balancing these two terms.
+
+\begin{lemma}[Numerical range]\label{lem:nr}
+Let $v\in E_0\otimes\mathbb C$ with $\norm v=1$. Put
+\[
+ A^2=\sum_hi_h|(Rv)_h|^2,\quad B^2=\sum_hi_h|(\Omega v)_h|^2,\quad
+ \tau=\sum_hi_h\overline{(Rv)_h}\,(\Omega v)_h,\quad\vartheta=\sum_hi_h(\sigma_h-1)\Var_h(v),
+\]
+with $A,B\ge0$. Then $\ip v{\Jq v}=\tau-\vartheta$. Let $\sigma_h\in[a,b]$ for all $h$.
+\begin{enumerate}[label=(\roman*),nosep]
+\item $A<1$, $B<1$, $|\tau|\le AB$ and $-(1-a)^+(1-A^2)\le\vartheta\le(b-1)^+(1-A^2)$.
+\item If $a\ge\frac12$, then $\operatorname{Re}\ip v{\Jq v}<1$.
+\item If $a\ge\frac12$ and $0<\eta\le U(b)$, then $\bigl|1-\eta+\eta\ip v{\Jq v}\bigr|<1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The formula is Lemma~\ref{lem:form} with $y=v$.
+
+(i) A nonzero $v\in E_0\otimes\mathbb C$ is not constant, and $s^*_h$ and $\omega_h$ have full support. So the variances of $v$ under both are positive for every $h$. By~\eqref{norms} they sum, with weights $i_h$, to $1-A^2$ and $1-B^2$. Hence
+$A,B<1$. The Cauchy--Schwarz inequality gives $|\tau|\le AB$, and $a\le\sigma_h\le b$ gives the bounds on $\vartheta$.
+
+(ii) $\operatorname{Re}\ip v{\Jq v}\le|\tau|-\vartheta\le AB+\frac12(1-A^2)$. For $A=0$ this is $\frac12$. For $A>0$ it is less than $A+\frac12(1-A^2)=1-\frac12(1-A)^2\le1$.
+
+(iii) Let $\nu=1-\eta+\eta\ip v{\Jq v}=(1-\eta(1+\vartheta))+\eta\tau$. If $1-\eta(1+\vartheta)\ge0$, then $|\nu|\le1-\eta(1+\vartheta-|\tau|)$, and $1+\vartheta-|\tau|>0$ by the computation in (ii). If $1-\eta(1+\vartheta)<0$, then
+$|\nu|\le\eta(1+\vartheta+|\tau|)-1$, and it suffices that $\eta(1+\vartheta+|\tau|)<2$. Let $c=(b-1)^+$ and $\psi(s)=1+s+c(1-s^2)$ on $[0,1]$. If $c\le\frac12$, then $\psi$ is nondecreasing and its maximum is $\psi(1)=2$. If $c>\frac12$, its maximum is
+$\psi(\frac1{2c})=1+c+\frac1{4c}=b+\frac1{4(b-1)}$. In both cases $\max\psi=2/U(b)$. If $A>0$, then $|\tau|\le AB<A$, so $1+\vartheta+|\tau|<\psi(A)\le2/U(b)\le2/\eta$. If $A=0$, then $\tau=0$ and $1+\vartheta\le1+c=\psi(0)<\max\psi$.
+\end{proof}
+
+\subsection{Existence, uniqueness and local stability: proof of Theorem~\ref{thm:local}}\label{sec:unique}
+
+\begin{lemma}[Boundary]\label{lem:bdry}
+Let $\alpha_0=\min_{h,j}\alpha_{hj}$ and $\underline\sigma=\min\{1,\min_h\sigma_h\}$. If $p\in\Delta$ and $p_j=\min_kp_k<\alpha_0^{1/\underline\sigma}$, then $F_j(p)>p_j$.
+\end{lemma}
+\begin{proof}
+Let $z=p_j$. Total income is one, so $F_j(p)\ge\min_hs_{hj}(p)$. If $\sigma_h\ge1$, then $\sum_k\alpha_{hk}p_k^{1-\sigma_h}\le z^{1-\sigma_h}$, so $s_{hj}(p)\ge\alpha_{hj}\ge\alpha_0\ge\alpha_0^{1/\underline\sigma}>z$. If $\sigma_h<1$, then
+$\sum_k\alpha_{hk}p_k^{1-\sigma_h}\le1$, so $s_{hj}(p)\ge\alpha_0z^{1-\sigma_h}\ge\alpha_0z^{1-\underline\sigma}>z$, because $z^{\underline\sigma}<\alpha_0$.
+\end{proof}
+
+\begin{lemma}[Degree]\label{lem:deg}
+Every economy has a clearing price. If at every clearing price all eigenvalues $\zeta$ of $\Jq$ on $E_0$ satisfy $\operatorname{Re}\zeta<1$, there is exactly one.
+\end{lemma}
+\begin{proof}
+Let $V_0=\{\xi:\sum_j\xi_j=0\}$ and $\mathcal Z=F-\mathrm{id}:\Delta\to V_0$. Fix $0<\varepsilon<\min\{\alpha_0^{1/\underline\sigma},1/n\}$, let $\Delta_\varepsilon=\{p\in\Delta:p_j\ge\varepsilon\text{ for all }j\}$ with relative interior $O$, and let
+$\bar p=(1/n,\dots,1/n)$. By Lemma~\ref{lem:bdry} every zero of $\mathcal Z$ lies in $O$. At a point of the relative boundary of $\Delta_\varepsilon$ some coordinate has $p_j=\varepsilon=\min_kp_k$, so $\mathcal Z_j(p)>0$ and $(\bar p-p)_j>0$. Hence
+$(1-s)\mathcal Z+s(\bar p-\mathrm{id})$ has no zero on the boundary for $s\in[0,1]$. By homotopy invariance of the Brouwer degree in the $(n-1)$-dimensional affine hull of $\Delta$,
+$\deg(\mathcal Z,O,0)=\deg(\bar p-\mathrm{id},O,0)=(-1)^{n-1}\ne0$. This gives existence. Under the hypothesis on eigenvalues, the derivative of $\mathcal Z$ at a zero is conjugate to $(\Jq-I)$ on $E_0$, with determinant $(-1)^{n-1}\prod_\zeta(1-\zeta)$. Real eigenvalues
+contribute $1-\zeta>0$, and the others come in conjugate pairs that contribute $|1-\zeta|^2>0$. So every zero is nondegenerate with index $(-1)^{n-1}$. The degree is the sum of the indices, so there is exactly one zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Let $a\ge\frac12$. If $\Jq v=\zeta v$ with $v\in E_0\otimes\mathbb C$ and $\norm v=1$, then $\zeta=\ip v{\Jq v}$. So $\operatorname{Re}\zeta<1$ by Lemma~\ref{lem:nr}(ii), and Lemma~\ref{lem:deg} gives existence and uniqueness. For $\eta\le U(b)$ the eigenvalues of
+$DT_\eta(p^*)$ on the tangent space are the numbers $1-\eta+\eta\zeta$, of modulus less than one by Lemma~\ref{lem:nr}(iii). In a suitable norm the derivative is then a contraction, which gives local attraction at a geometric rate.
+
+Sharpness is Theorem~\ref{thm:nec}; its proof uses only the part of the present theorem already shown. For the eigenvalues near $-1$ use the economies~\eqref{mirror} with $\sigma=b$ and $\delta\downarrow0$: with $\beta=-1/(2(b-1))$ when $b>\frac32$, and with $\beta\downarrow-1$ when
+$b\le\frac32$ and $\eta=1$. By~\eqref{zeta} the eigenvalue $1-\eta+\eta\zeta$ then tends to $-1$. For the last statement let $\beta\uparrow1$ and $\delta\downarrow0$ in the same family. Then $\zeta\to1$, so the eigenvalue tends to $1$, while every eigenvalue has modulus less than one.
+\end{proof}
+
+\subsection{Two goods: proof of Theorem~\ref{thm:two}}\label{sec:two}
+
+With two goods the dynamics are one-dimensional. Write $f(x)=T_\eta(x,1-x)_1$ on $(0,1)$ and $c=(b-1)^+$. Let $\sigma_h\le b$ for all $h$ and $0<\eta\le U(b)$. Then $\eta<1$ or $b\le\frac32$. We first show that a price that has moved up is not sent back to or below its starting
+point, by comparing spending shares at the two prices. The letters introduced in the next two statements are used only there. We write $F_1(p)$ for $F_1(p,1-p)$ and $s_{h1}(p)$ for $s_{h1}(p,1-p)$ when $p\in(0,1)$.
+
+\begin{lemma}[Shares at two prices]\label{lem:twoprices}
+Let $0<p<q<1$, $\mathsf R=\frac{q(1-p)}{p(1-q)}>1$, $E=\mathsf R^{c}$ and $\lo(x)=\frac{x}{x+(1-x)E}$, which is increasing and convex on $[0,1]$ with $\lo(0)=0$ and $\lo(1)=1$. For $i=1,2$ put $x_i=\sum_hw_{hi}s_{h1}(p)$ and $y_i=\sum_hw_{hi}s_{h1}(q)$. Then
+\[
+ F_1(p)=px_1+(1-p)x_2,\qquad F_1(q)=qy_1+(1-q)y_2,\qquad y_i\ge\lo(x_i),\qquad x_1>0 .
+\]
+\end{lemma}
+\begin{proof}
+The two formulas are the definition of $F$. The odds $s_{h1}/s_{h2}$ are proportional to $(p_1/p_2)^{1-\sigma_h}$, and the price odds are multiplied by $\mathsf R$ between $p$ and $q$. So with $s=s_{h1}(p)$ we have $s_{h1}(q)=\frac{s}{s+(1-s)\mathsf R^{\sigma_h-1}}\ge\lo(s)$, because
+$\mathsf R^{\sigma_h-1}\le E$. Since $\sum_hw_{hi}=1$, Jensen's inequality for the convex function $\lo$ gives $y_i\ge\sum_hw_{hi}\lo(s_{h1}(p))\ge\lo(x_i)$.
+\end{proof}
+
+\begin{proposition}[Key inequality]\label{prop:key}
+Let $c\ge0$, $\eta=U(1+c)$, $0<p<q<1$, $d=q-p$, $X=p+d/\eta$, $Y=q-d/\eta$, and $\mathsf R$, $E$, $\lo$ as in Lemma~\ref{lem:twoprices}. If $x_1,x_2\in[0,1]$ and $px_1+(1-p)x_2=X$, then
+\[
+ q\,\lo(x_1)+(1-q)\,\lo(x_2)\ \ge\ Y ,
+\]
+with equality only if $x_1=0$, $x_2=1$ and $p+q=1$.
+\end{proposition}
+\begin{proof}
+Write $N_i=x_i+(1-x_i)E\in[1,E]$ and $\varphi=q\,\lo(x_1)+(1-q)\,\lo(x_2)$.
+
+\emph{Case $c\le\frac12$}, so that $\eta=1$, $X=q$ and $Y=p$. Along the constraint, $x_2=(q-px_1)/(1-p)$. Since $\lo'(x)=E/N^2$ and $\frac{(1-q)p}{(1-p)q}=\frac1{\mathsf R}$,
+\[
+ \frac{d\varphi}{dx_1}=\frac{Eq}{N_1^2}\Bigl[1-\frac1{\mathsf R}\Bigl(\frac{N_1}{N_2}\Bigr)^2\Bigr]\ge0,
+\]
+because $N_1/N_2\le E$ and $E^2=\mathsf R^{2c}\le\mathsf R$. The derivative vanishes only if $N_1=E$ and $N_2=1$, that is, $x_1=0$ and $x_2=1$. So $\varphi$ is nondecreasing in $x_1$, and $x_2\le1$ forces $x_1\ge\max\{0,\frac{p+q-1}{p}\}$. If $p+q\le1$, then at $x_1=0$ we have $x_2=\frac q{1-p}$ and
+$\varphi-p=\frac{(1-p-q)(q-pE)}{q+(1-p-q)E}$. Here $(q/p)^2\ge\mathsf R$ is equivalent to $(q-p)(1-p-q)\ge0$, so $q\ge p\sqrt{\mathsf R}\ge pE$ and $\varphi\ge p$, with equality only if $p+q=1$. If $p+q>1$, then at $x_1=\frac{p+q-1}p$, $x_2=1$ we have
+\[
+ \varphi-p=\frac{(p+q-1)(1-q)\,\bigl[\frac{1-p}{1-q}-E\bigr]}{p+q-1+(1-q)E}>0,
+\]
+because $(\frac{1-p}{1-q})^2>\mathsf R$ is equivalent to $(q-p)(p+q-1)>0$. In all cases $\varphi\ge p$. Equality requires $p+q=1$ and $x_1=0$, since the derivative is positive for $x_1>0$.
+
+\emph{Case $c>\frac12$}, so that $\eta<1$. If $Y<0$ there is nothing to prove. Let $Y\ge0$, and note that $X\le1$. Since $\lo(x_i)=\frac{E/N_i-1}{E-1}$ and $pN_1+(1-p)N_2=Z:=1+(E-1)(1-X)$, the Cauchy--Schwarz inequality gives
+\[
+ \Bigl(\frac q{N_1}+\frac{1-q}{N_2}\Bigr)Z\ge B^2,\qquad B=\sqrt{pq}+\sqrt{(1-p)(1-q)},
+\]
+so that
+\[
+ \varphi-Y\ge\frac{G}{(E-1)Z},\qquad G:=EB^2-Z\bigl(1+(E-1)Y\bigr).
+\]
+It remains to show $G>0$. Put $\rho=\sqrt{\mathsf R}>1$ and $g=\sqrt{pq/((1-p)(1-q))}$, so that $p=\frac g{\rho+g}$ and $q=\frac{g\rho}{1+g\rho}$. Put also $z=g+1/g\ge2$, $t=\frac{\rho-1}{\rho+1}$, $\theta=1/\eta>1$, $\Gamma=2\theta-1=c+\frac1{4c}$, $\epsilon=E-1$ and
+$\chi=\frac{\rho}{\rho^2-1}$. The following identities are verified symbolically in part~A of \prog{two_goods.py}:
+\begin{gather*}
+ B^2=1-dt,\qquad (1-X)Y=d\,h(z),\qquad h(z)=\frac\rho{\chi}\Bigl[\chi^2-\theta\,\frac{\chi(z+2\rho)-\theta}{\rho z+1+\rho^2}\Bigr],\\
+ h'(z)=-\frac{\rho\,\theta(\theta-1)(\rho^2-1)}{(\rho z+1+\rho^2)^2}<0,\\
+ G=d\bigl[-(1+\epsilon)t+\epsilon\Gamma-\epsilon^2h(z)\bigr]\ge d\bigl[-(1+\epsilon)t+\epsilon\Gamma-\epsilon^2h(2)\bigr].
+\end{gather*}
+The last bracket is $G/d$ evaluated at the symmetric pair $g=1$ with the same $\rho$. There $p+q=1$, $1-X=Y=Y_1:=\frac{\rho-\theta(\rho-1)}{\rho+1}=\frac{1-\Gamma t}2$, $B=1/\cosh\mu$ with $\mu=\frac12\log\rho$, and $G=EB^2-(1+\epsilon Y_1)^2$. Moreover $Y_1\ge0$: with
+$u=\frac g{1+g\rho}$ and $w=\frac1{\rho+g}$ one has $1-X=d(\frac{\chi}u-\theta)$, $Y=d(\frac{\chi}w-\theta)$ and $\max\{u,w\}\ge\frac1{1+\rho}$, so $1-X\ge0$ and $Y\ge0$ imply $\chi(1+\rho)\ge\theta$, which is $Y_1\ge0$. With $\kappa=2c>1$, so that $\sqrt E=e^{\kappa\mu}$ and
+$\Gamma=\frac{\kappa^2+1}{2\kappa}$, a direct computation gives
+\begin{gather*}
+ \sqrt E\,B-(1+\epsilon Y_1)=\frac{e^{\kappa\mu}}{\cosh\mu}\bigl(1-\Psi(\mu)\bigr),\\
+ \Psi(\mu)=\cosh\mu\cosh\kappa\mu-\frac{\kappa^2+1}{2\kappa}\sinh\mu\sinh\kappa\mu .
+\end{gather*}
+Finally $\Psi(0)=1$ and
+\[
+ \Psi'(\mu)=\frac{\kappa^2-1}2\,\cosh\mu\cosh\kappa\mu\,\Bigl[\frac{\tanh\kappa\mu}{\kappa}-\tanh\mu\Bigr]<0\qquad(\mu>0),
+\]
+since $\tanh$ is strictly concave on $[0,\infty)$ and $\kappa>1$. Hence $\Psi(\mu)<1$ for $\mu>0$, $G>0$, and the inequality is strict.
+\end{proof}
+
+\begin{lemma}[Invariant intervals]\label{lem:inv}
+Let $n=2$ and suppose that $\eta<1$ or $\max_h\sigma_h<2$. Then there is $\varepsilon_0>0$ such that $f([\varepsilon,1-\varepsilon])\subseteq[\varepsilon,1-\varepsilon]$ for all $0<\varepsilon<\varepsilon_0$.
+\end{lemma}
+\begin{proof}
+By symmetry between the goods it suffices to show $f(x)\ge\varepsilon$ on $[\varepsilon,1-\varepsilon]$. Total income is one, so $F_1\ge\min_hs_{h1}$, where
+\[
+ s_{h1}=\Bigl(1+\frac{\alpha_{h2}}{\alpha_{h1}}\Bigl(\frac x{1-x}\Bigr)^{\sigma_h-1}\Bigr)^{-1} .
+\]
+Let $\Gamma$ be the largest of the ratios $\alpha_{h1}/\alpha_{h2}$ and $\alpha_{h2}/\alpha_{h1}$. If $\eta=1$, put $\bar c=\max_h|\sigma_h-1|<1$. Then $(x/(1-x))^{\sigma_h-1}\le\varepsilon^{-\bar c}$ on the interval, so $f(x)\ge\varepsilon^{\bar c}/(1+\Gamma)\ge\varepsilon$ for small
+$\varepsilon$. Let $\eta<1$. For $x\ge\varepsilon/(1-\eta)$ we have $f(x)\ge(1-\eta)x\ge\varepsilon$. For $\varepsilon\le x<\varepsilon/(1-\eta)\le\frac12$ the power $(x/(1-x))^{\sigma_h-1}$ is at most $1$ if $\sigma_h\ge1$ and at most $\varepsilon^{-(1-\sigma_h)}$ if $\sigma_h<1$. With
+$\underline\sigma=\min\{1,\min_h\sigma_h\}$ this gives $f(x)\ge\eta\,\varepsilon^{1-\underline\sigma}/(1+\Gamma)\ge\varepsilon$ for small $\varepsilon$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}(i)]
+Let $q=f(p)>p$ and $d=q-p$, so that $F_1(p)=p+d/\eta$. Let $r=\eta/U(b)\le1$ and, with $x_i,y_i$ from Lemma~\ref{lem:twoprices}, set $x_1'=rx_1+(1-r)$, $x_2'=rx_2$, $y_1'=ry_1+(1-r)$ and $y_2'=ry_2$. By convexity of $\lo$ and $\lo(0)=0$, $\lo(1)=1$, we have $y_i'\ge\lo(x_i')$. Moreover
+$px_1'+(1-p)x_2'=rF_1(p)+(1-r)p=p+d/U(b)$. Since $U(b)=U(1+c)$, Proposition~\ref{prop:key} gives
+\[
+ rF_1(q)+(1-r)q=qy_1'+(1-q)y_2'\ge q\,\lo(x_1')+(1-q)\,\lo(x_2')>q-d/U(b),
+\]
+where the last inequality is strict because $x_1'\ge rx_1>0$. Hence $F_1(q)>q-d/\eta$, that is, $f(q)=(1-\eta)q+\eta F_1(q)>p$. The case $f(p)<p$ is the same statement with the two goods exchanged.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}(ii)]
+Every start lies in a compact interval that $f$ maps into itself, by Lemma~\ref{lem:inv}. By (i), $f\circ f$ has no fixed points there other than those of $f$. \citet{coppel1955} proved that for a continuous map of a compact interval into itself every sequence of iterates converges if and only if the second
+iterate has no fixed points other than those of the map. So every orbit converges, and its limit is a fixed point of $f$, that is, a clearing price.
+
+If $\sigma_h\ge\frac12$ for all $h$, the clearing price is unique by Theorem~\ref{thm:local}. In this case there is also a direct argument, which does not use the cited theorem. Let $c$ be the unique fixed point. By invariance of the intervals, $f>\mathrm{id}$ to the left of $c$ and $f<\mathrm{id}$ to its right, and by (i) the
+same holds for $f\circ f$. Suppose an orbit does not converge to $c$. Its set $A$ of accumulation points is compact, satisfies $f(A)=A$, and does not contain $c$, because $c$ attracts a neighborhood. Let $l=\min A$ and $\rho=\max A$, and choose $x_1,x_2\in A$ with $f(x_1)=\rho$ and $f(x_2)=l$. If
+$x_1>c$, then $\rho=f(x_1)<x_1\le\rho$, which is impossible; so $x_1<c$. In the same way $x_2>c$. Hence $l<c<\rho$ and $c<x_2\le\rho=f(x_1)$. By continuity some $x\in[x_1,c)$ has $f(x)=x_2$. Then $f(f(x))=l\le x_1\le x$, which contradicts $f(f(x))>x$.
+
+For the last statement of the theorem let $a\ge\frac12$. Every step in $(0,U(b)]$ works by (ii). Steps above $U(b)$, and all steps when $a<\frac12$, are excluded by Theorem~\ref{thm:nec}, whose economies have two goods.
+\end{proof}
+
+\section{Linearized dynamics and Lyapunov functions}\label{sec:lyap}
+
+Theorem~\ref{thm:four} shows that for some economies with elasticities near $\frac32$ and steps near $1$ there is no Lyapunov function at all: a continuous function on $\Delta$ that decreases strictly along every orbit away from the clearing price cannot exist in an economy with a
+periodic orbit. This section records what is true for the linearized map, and why the usual functions fail already near the clearing price. A quadratic form that the linearized map does not increase is consistent with the orbits of Theorem~\ref{thm:four}, because it concerns only prices near $p^*$.
+
+\subsection{A quadratic form for a common elasticity}\label{sec:quad}
+
+Lemma~\ref{lem:nr} controls the eigenvalues of the linearization but not its norm. Let $R^*$ be the adjoint of $R$ for the inner products $\ip\cdot\cdot$ on goods and $\ip kl_i=\sum_hi_hk_hl_h$ on households. Explicitly $(R^*k)_j=\sum_h\lambda_{hj}k_h$. By Jensen's inequality and~\eqref{norms} the
+operators $R$, $\Omega$ and $R^*$ do not increase the norm. So $\mathsf K=RR^*$ is self-adjoint with $0\le\mathsf K\le I$. For a common elasticity $\sigma$, Lemma~\ref{lem:form} reads
+\begin{equation}\label{Jop}
+ \Jq=(1-\sigma)I+R^*\bigl(\Omega+(\sigma-1)R\bigr).
+\end{equation}
+
+\begin{theorem}[Quadratic Lyapunov form]\label{thm:quad}
+Let $\sigma_h=\sigma$ for all $h$ with $c=|\sigma-1|\le\frac12$. For $v\in E_0$ let
+\[
+ \mathcal V(v)=\norm v^2+c\sum_hi_h\Var_h(v)=(1+c)\norm v^2-c\,\norm{Rv}_i^2 .
+\]
+Then $\mathcal V\bigl(((1-\eta)I+\eta\Jq)v\bigr)\le\mathcal V(v)$ for every $v\in E_0$ and every $\eta\in(0,1]$.
+\end{theorem}
+\begin{proof}
+$\mathcal V$ is a positive definite quadratic form and hence convex. So it suffices to treat $\eta=1$. For $c=0$ we have $\Jq=R^*\Omega$ and $\norm{\Jq v}\le\norm v$. Let $c>0$. Put $\gamma=c/(1+c)$, $\mathcal U=\mathcal V/(1+c)=\norm v^2-\gamma\norm{Rv}_i^2$, $\varsigma=\sigma-1=\pm c$, $x=Rv$, $y=\Omega v$ and $k=y+\varsigma x$. By~\eqref{Jop},
+$\Jq v=-\varsigma v+R^*k$ and $R\Jq v=-\varsigma x+\mathsf Kk$, so
+\[
+ \mathcal U(v)-\mathcal U(\Jq v)=(1-c^2)\bigl(\norm v^2-\gamma\norm x_i^2\bigr)+2\varsigma\ip x{(I-\gamma\mathsf K)k}_i-\ip k{\mathsf K(I-\gamma\mathsf K)k}_i .
+\]
+There are two lower bounds for $\norm v^2$. First, $\norm v^2\ge\norm y_i^2$. Second, $\norm v^2\ge\ip x{\mathsf K^+x}_i$ with the pseudoinverse $\mathsf K^+$, because $x=Rv$ lies in the range of $\mathsf K$ and $R^*\mathsf K^+x$ is the solution of $Rv'=x$ of least norm. Hence, for each $\xi\in[0,1]$, the
+difference is at least
+\begin{align*}
+ \mathcal Q(x,y)={}&(1-c^2)\bigl(\xi\ip x{\mathsf K^+x}_i+(1-\xi)\norm y_i^2-\gamma\norm x_i^2\bigr)\\
+ &+2\varsigma\ip x{(I-\gamma\mathsf K)(y+\varsigma x)}_i-\ip{y+\varsigma x}{\mathsf K(I-\gamma\mathsf K)(y+\varsigma x)}_i .
+\end{align*}
+All operators in $\mathcal Q$ are functions of $\mathsf K$. In an orthonormal eigenbasis of $\mathsf K$ the form splits into forms $A_\kappa x_\kappa^2+2C_\kappa x_\kappa y_\kappa+B_\kappa y_\kappa^2$, one for each eigenvalue $\kappa\in(0,1]$, plus a nonnegative multiple of the squared norm of the component of $y$ in the kernel of $\mathsf K$, where $x$ has no
+component. Take
+\[
+ \xi=\frac{c(1-c-c^2)}{(1-c)(1+c)^2}\in[0,1).
+\]
+A direct computation, the same for both signs of $\varsigma$, gives
+\begin{gather*}
+ A_\kappa=\frac{c(1-\kappa)\bigl[1-c(1-\kappa)-c^2(1-\kappa)^2\bigr]}{(1+c)\kappa},\qquad B_\kappa=\frac{(1-\kappa)(1-c\kappa)}{1+c},\\
+ A_\kappa B_\kappa-C_\kappa^2=\frac{c(1-\kappa)^2\bigl[(1-2c)+c(1-c)(1-\kappa)\bigr]}{(1+c)^2\kappa}.
+\end{gather*}
+For $0<c\le\frac12$ and $0<\kappa\le1$ all three are nonnegative. So every block is positive semidefinite and $\mathcal Q\ge0$.
+\end{proof}
+
+The block formulas are rational identities in $c$ and $\kappa$; the program \prog{lyapunov_candidate.py} also verifies them symbolically. The last bracket equals $1-2c$ at $\kappa=1$, so the argument stops exactly at $c=\frac12$. For elasticities $\sigma_h\in[\frac12,\frac32]$ that differ between
+households we have no proof for the analogous form $\norm v^2+\sum_hi_h|\sigma_h-1|\Var_h(v)$, because its weights no longer commute with $\mathsf K$. In $6{,}000$ numerical cases it did not increase. This is evidence and not a proof.
+
+\subsection{Divergences from the clearing price}\label{sec:barrier}
+
+Let $\Phi(p)=\sum_jp^*_j\,\phi(p_j/p^*_j)$ with $\phi$ convex, twice continuously differentiable, $\phi(1)=0$ and $\phi''(1)>0$. This includes both Kullback--Leibler divergences, the $\chi^2$ divergences and the Hellinger distance. Up to higher-order terms $\Phi$ equals $\frac12\phi''(1)\norm v^2$ near $p^*$, where
+$v_j=p_j/p^*_j-1$. So $\Phi$ can be nonincreasing along all orbits only if $(1-\eta)I+\eta\Jq$ has norm at most one on $E_0$. This is false in general, as an example with $\eta=1$ and $\sigma\in[\frac12,\frac32]$, $\sigma\ne1$, shows.
+
+Take $\eta=1$, four goods and two households with incomes $i_1=i_2=\frac12$ and a common elasticity $\sigma\in[\frac12,\frac32]$, $\sigma\ne1$. Household 1 owns goods 1 and 2 and spends the shares $\frac{1+A}2$ and $\frac{1-A}2$ on goods 1 and 3. Household 2 owns goods 3 and 4 and spends the same shares on goods 4 and 2. Here $0<A<1$. For
+$v=(1,1,-1,-1)$ Lemma~\ref{lem:form} gives
+\[
+ \Jq v=(1-\sigma)v+\bigl(1-(1-\sigma)A\bigr)(1,-1,1,-1),\qquad\norm{\Jq v}^2=1+(\sigma-1)^2(1-A^2)>1=\norm v^2 .
+\]
+This economy has zero endowments and taste weights. Replacing the zeros by small positive numbers keeps the norm above one by continuity, and for the changed economy all eigenvalues on $E_0$ have modulus less than one by Theorem~\ref{thm:local}. For one such economy with $\sigma=\frac12$ the computed norm is $1.028$ and the spectral radius $0.899$.
+
+\subsection{A nonlinear extension, and what simulations did not show}\label{sec:W}
+
+A natural nonlinear extension of the form in Theorem~\ref{thm:quad} is
+\[
+ \mathcal W(p)=-\sum_jp^*_j\log x_j+\sum_hi_h\Bigl|\frac{\log\E_h[x^{1-\sigma_h}]}{1-\sigma_h}-\E_h[\log x]\Bigr| ,\qquad x=p/p^*,
+\]
+with the first term in the bars read as $\E_h[\log x]$ when $\sigma_h=1$. It is zero only at $p^*$ and has half the form of Section~\ref{sec:quad} as its second-order part. In the numerical tests of \prog{lyapunov_candidate.py}, $\mathcal W$ increased only once in $270{,}000$ steps from random prices with elasticities in
+$[\frac12,\frac32]$. In economies in which each household owns essentially one good and buys essentially one good it did increase: by up to $2.6$ percent in one step at $\sigma=\frac32$ and $\eta=1$, and also at $\sigma=1.48$, at $\sigma=\frac12$, and for mixed elasticities. So $\mathcal W$ is not a Lyapunov function for all of $\cC(a,b)$.
+For elasticities in $\Sigma_4$ and steps in $\mathrm H_4$ Theorem~\ref{thm:four} shows that no choice of function could work in all economies. The failure of $\mathcal W$ is informative. When each household owns exactly one good and buys exactly one good, the update with $\eta=1$ permutes relative prices and $\mathcal W$ is conserved. Near such economies the sign of its change is decided by the perturbation. The economies of Theorem~\ref{thm:four} are of this kind.
+
+Simulations did not show the failure of global convergence either. In \prog{replicate.py}, $600$ random economies were drawn for each of $14$ parameter settings on the boundary $\eta=U(b)$, with three or five goods and extreme starting prices, and every run ended with a residual below $5\times10^{-13}$. Two of these settings
+have $a=b=\frac32$ and $\eta=1$, where Theorem~\ref{thm:four} gives an economy with an exact cycle. For steps above $U(b)$, $1{,}038$ of $1{,}200$ runs at $\sigma=3$, $\eta=0.6912$ did not converge, but only $6$ of $1{,}200$ at $\sigma=1.7$, $\eta=1$. So random search in small economies is weak evidence in both directions. The cycles constructed for
+Theorem~\ref{thm:four} have prices that differ by many orders of magnitude and a special pattern of endowments and tastes.
+
+\section{What remains open}\label{sec:open}
+
+\paragraph{The exact set in elementary terms.}
+Theorem~\ref{thm:exact} gives the exact set $\cS(a,b)$, but only through an infinite test. For $\frac12\le a<1$ the test is needed on all of $\cC^-(a,b)$. For $a\ge1$ it is needed on $\cC^-(a,b)\cap(L(b),1]$. We know no elementary inequalities that describe the set
+on these ranges, and the countably many finite checks do not give a terminating decision procedure. We do not know whether $\cS(a,b)$ is an interval, or whether for some $a$ with $\frac12\le a<1$ it is empty: Theorem~\ref{thm:small} gives a positive step for each bounded class, but no common one.
+
+\paragraph{The conjecture outside the refuted range.}
+The conjecture $\cS(a,b)=\cC(a,b)$ is refuted on the range~\eqref{refrange} of Corollary~\ref{cor:refuted} and holds for $a<\frac12$ and for $a=b=1$. For all other pairs it is undecided. Examples are $b=2$, where $U(2)=\frac89$ is far below the steps that Theorem~\ref{thm:four} excludes, every $b<1+\log_4(99/50)$ except in the case $a=b=1$, and
+every $a>\frac32$. For these pairs orbits of period two and orbits that approach the boundary are excluded (Theorem~\ref{thm:notwo} and Lemma~\ref{lem:interior}). Other orbits that do not converge are not.
+
+\paragraph{The extent of the period-four orbits.}
+The rectangle in Theorem~\ref{thm:four} is what the certificate covers. We do not claim that it is maximal, or that $16$ goods, $8$ goods with two elasticities, or the numbers of households are minimal. We do not know whether an orbit of the theorem attracts other orbits. Attraction is not needed for the conclusion: each
+economy has a legal start whose whole orbit is periodic.
+
+\paragraph{Heterogeneous elasticities.}
+It is open whether the quadratic form of Section~\ref{sec:quad} is nonincreasing when elasticities in $[\frac12,\frac32]$ differ between households.
+
+\paragraph{Extensions.}
+We do not treat asynchronous updates or steps that differ between goods, which matter for decentralized price setting, nor production and nested CES preferences. In these cases the income term in Lemma~\ref{lem:form} changes, while the method of bounding the numerical range may still apply.
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this text was carried out by the author with the use of two AI systems,
+\mbox{Astra~6.3} (OpenAI) and \mbox{Claude Fable~5.2} (Anthropic), along with his own AI modeling tool,
+Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under
+the author's direction and step-by-step guidance. The author chose the problem, directed the work at each
+stage, decided which results to pursue and set the standards of verification. Under that direction the
+results, their proofs, the programs and the first version of the text were obtained with Astra. Separate checks were then made with
+\mbox{Claude Fable~5.2}. They went through the proofs in separate readings, one for each part of the text, and reran the programs.
+
+This text was put together from two drafts. One contained Theorems~\ref{thm:four} and~\ref{thm:exact} and most of Sections~\ref{sec:exact}
+and~\ref{sec:bounds}. The other, earlier one contained the literature review, the local analysis, the treatment of two goods and the
+quadratic form. The five readings were made on these two drafts, and each part was read once. They found no error in a theorem or its proof that remains once the model and the
+hypotheses are stated in full, and one false statement, the conjecture of the earlier draft. Their corrections were entered when the drafts were joined. The joined text was not read again in full by a separate reader.
+
+\emph{Rerun of the programs.} All programs were read before they were run. The exact programs \texttt{replay.py}, \texttt{negative\_tests.py}, \texttt{direct.py},
+\texttt{rectangle.py} and \texttt{rational.py}, and the programs \texttt{interval\_lists.py}, \texttt{verify.py}, \texttt{rotating.py} and
+\texttt{discovery.py}, gave the stored outputs. So did \texttt{two\_goods.py} and \texttt{lyapunov\_candidate.py}. In \texttt{replicate.py} all counts were
+the same, and eight residuals between $10^{-15}$ and $10^{-12}$ differed. The script \texttt{run\_all.py} first stopped on Windows, only
+because two programs wrote their files with Windows line endings. They now write Unix line endings, and with this change \texttt{run\_all.py} ends with the line ``All checks passed.'' The other
+changes to the programs concern comments. A separately written program checked the three rational economies from the definitions of
+Section~\ref{sec:economy}, with fractions. It found an exact orbit of least period four in each, and it rejected the first of them after one taste weight was changed by the
+relative amount $10^{-30}$.
+
+\emph{Corrections to the two drafts.} The model, with strictly positive endowments and taste weights, is now stated completely before the theorems; with zeros allowed
+Theorem~\ref{thm:exact} would be false. The conjecture that every step up to $U(b)$ works for any number of goods is withdrawn, and Corollary~\ref{cor:refuted} states where it is
+refuted. The sentences that treated numerical evidence as support for it, or that placed instability only above the elasticity $\frac32$, are removed. Theorem~\ref{thm:local} now says that no step
+has a uniform rate; the draft had presented this as a property of the endpoint. The remark that $U$ has a kink at $\frac32$ was wrong and is corrected. The hypotheses of
+Proposition~\ref{prop:criterion} and Theorem~\ref{thm:periods} are stated in full. The example on the lowest relative price after the proof of Theorem~\ref{thm:power} is corrected.
+A count of simulated runs that did not converge at $\sigma=1.7$ is corrected to $6$ of $1{,}200$. Two claims with no program behind them are left out. The descriptions of
+\citet{cmpv2005}, \citet{uzawa1960} and \citet{ks2010} are corrected.
+
+\emph{Sources.} The bibliographic data of most references were confirmed in catalogues or on publishers' pages. The article of \citet{coppel1955} was not opened; the theorem used
+in Section~\ref{sec:two} is stated as later literature reports it. For elasticities of at least $\frac12$ the proof there does not need it. The article of \citet{uzawa1960} was not opened either, and the bound of three equilibria attributed to
+\citet{ks2010} was seen only in the abstract of the working paper version. The contents of \citet{tuinstra2000}, \citet{weddepohl1995}, \citet{ghw1998} and \citet{daypianigiani1991} were not confirmed.
+
+The author has read the statements of the results and followed the overall structure of the proofs, but
+has not checked every argument line by line. The line-by-line verification was delegated to a second AI
+system, \mbox{Claude Fable~5.2}, which checked the arguments in separate readings and corrected them where
+needed. The author is responsible for the content and for any errors. The results have not yet been peer
+reviewed.\par}
+
+\textbf{What rests on programs and what does not.} Theorem~\ref{thm:four} rests on exact computation. The three rational instances are verified by \prog{replay.py}. The statement for the whole rectangle rests on the $101$ exact matrix checks of Lemma~\ref{lem:cert}, made by \prog{rectangle.py}, and on the written error bounds of
+Section~\ref{sec:uniform}. No solver output and no floating-point number is used in these proofs. All other theorems rest on the written proofs. For some of them programs test identities, constants or random examples; Appendix~\ref{app:programs} says which. Algebraic identities in the proofs of Proposition~\ref{prop:key} and Theorem~\ref{thm:quad} were in addition verified by symbolic computation. No proof has been formally verified.
+
+\textbf{What stays open.} The conjecture is undecided outside the range of Corollary~\ref{cor:refuted}. Theorem~\ref{thm:exact} gives no terminating test, and no elementary description of the exact set is known. It is not known whether the quadratic form of Section~\ref{sec:quad} is nonincreasing for different elasticities. Section~\ref{sec:open} gives the details.
+
+\appendix
+\section{The exact witnesses and the programs}\label{app:programs}
+
+All files are in the repository named on the first page. The folder \prog{replication} belongs to Theorem~\ref{thm:four}, Theorem~\ref{thm:exact} and Sections~\ref{sec:exact} and~\ref{sec:bounds}. The folder \prog{step_sizes} belongs to Sections~\ref{sec:necessity}, \ref{sec:local} and~\ref{sec:lyap}.
+
+\subsection{Replaying the period-four orbits}
+
+In the folder \prog{replication} run
+\begin{verbatim}
+python3 replay.py
+python3 direct.py
+python3 rectangle.py
+\end{verbatim}
+These three programs need only Python 3.10 or later and its standard library. The first is the shortest complete check of a counterexample.
+
+\paragraph{Format of the instance files.}
+A file \prog{rational_*.json} stores the step as a pair of integers, the four price vectors as positive integers, and the common denominator $W$ of the endowments in hexadecimal. Each household is a record $[k,j,b,c,A]$. Its elasticity is $k/2$. Its endowment is $c/W$ of good $j$ and $b/W$ of every other good, with $b$ and $c$ in hexadecimal. Its taste weights are
+the integers in $A$ divided by their sum. Goods are numbered from zero, by class and then by phase. The four price vectors have a common sum, by which they are divided. The step $1-2^{-128}$ must not be rounded: it becomes $1$ in double precision, and the equations for the damped instance then fail.
+
+\subsection{What each program verifies}
+
+\begin{small}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.6in}>{\raggedright\arraybackslash}p{3.55in}>{\raggedright\arraybackslash}p{0.95in}@{}}
+\caption{Programs, what they verify, and the arithmetic they use.}\label{tab:programs}\\
+\toprule
+Program & What it does & Arithmetic\\
+\midrule
+\endfirsthead
+\toprule
+Program & What it does & Arithmetic\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\emph{Folder} \prog{replication}}\\[2pt]
+\prog{replay.py} & Checks the three instances of Table~\ref{tab:inst} from their files alone: supply, positivity, equation~\eqref{replay} at every good and date, four distinct prices & Exact\\
+\prog{negative_tests.py} & Confirms that the checker rejects a rounded step, one changed taste weight and two exchanged dates & Exact\\
+\prog{rational.py} & Builds the three instances by solving~\eqref{system} & Exact\\
+\prog{direct.py} & Solves for and checks three economies that have primary groups only: $64$ households at $\sigma=\frac32$, $\eta=1$; $64$ households at $4^{\sigma-1}=99/50$, $\eta=1-2^{-128}$; and $32$ households with the data~\eqref{mixed}, where the class factor in the taste weights of a household is $M^{\sigma_h-1}$ & Exact\\
+\prog{rectangle.py} & Proves Lemma~\ref{lem:cert} and checks the numerical constants of Section~\ref{sec:uniform} & Exact\\
+\prog{certificates.py} & Holds the tables~\eqref{Theta}, \eqref{descr} and~\eqref{mixed} & Data\\
+\prog{discovery.py} & Repeats the linear programming step of the search for the chosen tables; not used in any proof & Floating point\\
+\prog{interval_lists.py} & Computes the lists of Definition~\ref{def:lists} for small $m$ and $d$ and tests moment conditions on the rational orbit of period two & Exact\\
+\prog{verify.py} & Tests the rounding rules, the parameter identities (at sampled rational values) of Sections~\ref{sec:power} to~\ref{sec:periods}, and, on random examples, the decrease of $\Phi$ and the bound of Section~\ref{sec:small}; computes four orbits of period two above $U(b)$ & Exact for identities, otherwise floating point\\
+\prog{rotating.py} & Computes three examples for Proposition~\ref{prop:rotating} & Floating point\\
+\prog{run_all.py} & Runs all of the above and compares the regenerated data files byte for byte & \\
+\pagebreak
+\multicolumn{3}{@{}l}{\emph{Folder} \prog{step_sizes}}\\[2pt]
+\prog{ces_core.py} & Shares, the update, its derivative, a solver for clearing prices, random economies & Floating point\\
+\prog{replicate.py} & Tests on random economies: the spectrum bounds of Lemma~\ref{lem:nr}, the economies of Theorem~\ref{thm:nec}, Theorem~\ref{thm:power}(b), the norm example of Section~\ref{sec:barrier}, and simulations with two, three and five goods & Floating point\\
+\prog{two_goods.py} & Verifies the identities in the proof of Proposition~\ref{prop:key} symbolically; tests that proposition and Theorem~\ref{thm:two}(i) at random points; a linear program on orbits of period two with three goods, which Theorem~\ref{thm:notwo} excludes & Symbolic and floating point\\
+\prog{lyapunov_candidate.py} & Verifies the block formulas in the proof of Theorem~\ref{thm:quad}; tests the form for different elasticities and the function $\mathcal W$ of Section~\ref{sec:W} & Symbolic and floating point\\
+\end{longtable}
+\end{small}
+
+\subsection{What is checked exactly, what is tested, and what is only proved in writing}
+
+\noindent\textbf{Checked exactly.} The three rational economies of Section~\ref{sec:rational}, which prove Theorem~\ref{thm:four} at $\sigma=\frac32$ and $\eta\in\{1,1-2^{-128}\}$; three economies with primary groups only; Lemma~\ref{lem:cert}; the numerical constants of Section~\ref{sec:uniform}; the symbolic identities in the proofs of
+Proposition~\ref{prop:key} and Theorem~\ref{thm:quad}. The passage from the $101$ centers to all pairs in the rectangle is a written argument.
+
+\noindent\textbf{Tested in floating point, as evidence only.} The decrease of $\Phi$ and inequality~\eqref{scalar} in Section~\ref{sec:power}; the gradient bound of Section~\ref{sec:small}; Proposition~\ref{prop:rotating} and Theorem~\ref{thm:nec} in examples; Lemma~\ref{lem:nr}, Theorem~\ref{thm:two}(i) and Theorem~\ref{thm:power}(b) on random economies; the statements on
+$\mathcal W$ and on different elasticities in Section~\ref{sec:lyap}.
+
+\noindent\textbf{Proved in writing.} All theorems other than Theorem~\ref{thm:four}. No program verifies the limit arguments behind Theorem~\ref{thm:exact}, and no finite run of \prog{interval_lists.py} exhausts its test. Theorems~\ref{thm:local}, \ref{thm:notwo}, \ref{thm:periods} and~\ref{thm:small} rest on their written proofs; programs test only identities or examples related to them.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{3pt}
+
+\bibitem[Arrow, Block, and Hurwicz(1959)]{abh1959}
+Arrow, K. J., H. D. Block, and L. Hurwicz. 1959. ``On the Stability of the Competitive Equilibrium, II.''
+\emph{Econometrica} 27 (1): 82--109.
+
+\bibitem[Avigdor-Elgrabli, Rabani, and Yadgar(2014)]{ary2014}
+Avigdor-Elgrabli, N., Y. Rabani, and G. Yadgar. 2014. ``Convergence of T\^atonnement in Fisher Markets.''
+arXiv:1401.6637.
+
+\bibitem[Bala and Majumdar(1992)]{balamajumdar1992}
+Bala, V., and M. Majumdar. 1992. ``Chaotic Tatonnement.'' \emph{Economic Theory} 2 (4): 437--445.
+
+\bibitem[Bei, Garg, and Hoefer(2019)]{bgh2019}
+Bei, X., J. Garg, and M. Hoefer. 2019. ``Ascending-Price Algorithms for Unknown Markets.''
+\emph{ACM Transactions on Algorithms} 15 (3): Article 37.
+
+\bibitem[Br\^anzei, Devanur, and Rabani(2021)]{bdr2021}
+Br\^anzei, S., N. Devanur, and Y. Rabani. 2021. ``Proportional Dynamics in Exchange Economies.'' In
+\emph{Proceedings of the 22nd ACM Conference on Economics and Computation (EC '21)}, 180--201.
+
+\bibitem[Chen, Paparas, and Yannakakis(2017)]{cpy2017}
+Chen, X., D. Paparas, and M. Yannakakis. 2017. ``The Complexity of Non-Monotone Markets.''
+\emph{Journal of the ACM} 64 (3): Article 20.
+
+\bibitem[Cheung, Cole, and Devanur(2020)]{ccd2020}
+Cheung, Y. K., R. Cole, and N. R. Devanur. 2020. ``Tatonnement beyond Gross Substitutes? Gradient Descent to the
+Rescue.'' \emph{Games and Economic Behavior} 123: 295--326.
+
+\bibitem[Cheung, Cole, and Rastogi(2012)]{ccr2012}
+Cheung, Y. K., R. Cole, and A. Rastogi. 2012. ``Tatonnement in Ongoing Markets of Complementary Goods.'' In
+\emph{Proceedings of the 13th ACM Conference on Electronic Commerce (EC '12)}, 337--354.
+
+\bibitem[Chipman(2010)]{chipman2010}
+Chipman, J. S. 2010. ``Multiple Equilibrium under CES Preferences.'' \emph{Economic Theory} 45 (1--2): 129--145.
+
+\bibitem[Codenotti, McCune, Penumatcha, and Varadarajan(2005)]{cmpv2005}
+Codenotti, B., B. McCune, S. Penumatcha, and K. Varadarajan. 2005. ``Market Equilibrium for CES Exchange Economies:
+Existence, Multiplicity, and Computation.'' In \emph{FSTTCS 2005: Foundations of Software Technology and Theoretical
+Computer Science}, 505--516. Springer.
+
+\bibitem[Codenotti, McCune, and Varadarajan(2005)]{cmv2005}
+Codenotti, B., B. McCune, and K. Varadarajan. 2005. ``Market Equilibrium via the Excess Demand Function.'' In
+\emph{Proceedings of the 37th Annual ACM Symposium on Theory of Computing (STOC '05)}, 74--83.
+
+\bibitem[Cole and Fleischer(2008)]{colefleischer2008}
+Cole, R., and L. Fleischer. 2008. ``Fast-Converging Tatonnement Algorithms for One-Time and Ongoing Market
+Problems.'' In \emph{Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC '08)}, 315--324.
+
+\bibitem[Coppel(1955)]{coppel1955}
+Coppel, W. A. 1955. ``The Solution of Equations by Iteration.''
+\emph{Proceedings of the Cambridge Philosophical Society} 51 (1): 41--43.
+
+\bibitem[Day and Pianigiani(1991)]{daypianigiani1991}
+Day, R. H., and G. Pianigiani. 1991. ``Statistical Dynamics and Economics.''
+\emph{Journal of Economic Behavior \& Organization} 16 (1--2): 37--83.
+
+\bibitem[Dierker(1972)]{dierker1972}
+Dierker, E. 1972. ``Two Remarks on the Number of Equilibria of an Economy.'' \emph{Econometrica} 40 (5): 951--953.
+
+\bibitem[Geanakoplos and Walsh(2018)]{gw2018}
+Geanakoplos, J., and K. J. Walsh. 2018. ``Uniqueness and Stability of Equilibrium in Economies with Two Goods.''
+\emph{Journal of Economic Theory} 174: 261--272.
+
+\bibitem[Gjerstad(1996)]{gjerstad1996}
+Gjerstad, S. 1996. ``Multiple Equilibria in Exchange Economies with Homothetic, Nearly Identical Preferences.''
+Discussion Paper 288, Center for Economic Research, University of Minnesota.
+
+\bibitem[Goeree, Hommes, and Weddepohl(1998)]{ghw1998}
+Goeree, J. K., C. Hommes, and C. Weddepohl. 1998. ``Stability and Complex Dynamics in a Discrete Tatonnement Model.''
+\emph{Journal of Economic Behavior \& Organization} 33 (3--4): 395--410.
+
+\bibitem[Goktas, Chura, Guneri, and Greenwald(2025)]{gcgg2025}
+Goktas, D., K. Chura, A. E. Guneri, and A. Greenwald. 2025. ``Tractable General Equilibrium.'' arXiv:2502.11449.
+
+\bibitem[Goktas, Zhao, and Greenwald(2023)]{gzg2023}
+Goktas, D., J. Zhao, and A. Greenwald. 2023. ``T\^atonnement in Homothetic Fisher Markets.'' In
+\emph{Proceedings of the 24th ACM Conference on Economics and Computation (EC '23)}, 760--781. arXiv:2306.04890.
+
+\bibitem[Kaizoji(2010)]{kaizoji2010}
+Kaizoji, T. 2010. ``Multiple Equilibria and Chaos in a Discrete T\^atonnement Process.''
+\emph{Journal of Economic Behavior \& Organization} 76 (3): 597--599.
+
+\bibitem[Kitti(2010)]{kitti2010}
+Kitti, M. 2010. ``Convergence of Iterative T\^atonnement without Price Normalization.''
+\emph{Journal of Economic Dynamics and Control} 34 (6): 1077--1091.
+
+\bibitem[Kubler and Schmedders(2010)]{ks2010}
+Kubler, F., and K. Schmedders. 2010. ``Competitive Equilibria in Semi-Algebraic Economies.''
+\emph{Journal of Economic Theory} 145 (1): 301--330.
+
+\bibitem[Mukherji(1999)]{mukherji1999}
+Mukherji, A. 1999. ``A Simple Example of Complex Dynamics.'' \emph{Economic Theory} 14 (3): 741--749.
+
+\bibitem[Nan, Gao, and Kroer(2024)]{ngk2024}
+Nan, T., Y. Gao, and C. Kroer. 2024. ``On the Convergence of T\^atonnement for Linear Fisher Markets.''
+arXiv:2406.12526.
+
+\bibitem[Saari(1985)]{saari1985}
+Saari, D. G. 1985. ``Iterative Price Mechanisms.'' \emph{Econometrica} 53 (5): 1117--1132.
+
+\bibitem[Scarf(1960)]{scarf1960}
+Scarf, H. 1960. ``Some Examples of Global Instability of the Competitive Equilibrium.''
+\emph{International Economic Review} 1 (3): 157--172.
+
+\bibitem[Toda and Walsh(2017)]{todawalsh2017}
+Toda, A. A., and K. J. Walsh. 2017. ``Edgeworth Box Economies with Multiple Equilibria.''
+\emph{Economic Theory Bulletin} 5 (1): 65--80.
+
+\bibitem[Toda and Walsh(2024)]{todawalsh2024}
+Toda, A. A., and K. J. Walsh. 2024. ``Recent Advances on Uniqueness of Competitive Equilibrium.''
+\emph{Journal of Mathematical Economics} 113: 103008. arXiv:2402.00998.
+
+\bibitem[Tourky and Yannelis(2026)]{tourkyyannelis2026}
+Tourky, R., and N. Yannelis. 2026. ``Invisible Hand Theorem at Walras's Bourse.'' arXiv:2612.12276.
+
+\bibitem[Tuinstra(2000)]{tuinstra2000}
+Tuinstra, J. 2000. ``A Discrete and Symmetric Price Adjustment Process on the Simplex.''
+\emph{Journal of Economic Dynamics and Control} 24 (5--7): 881--907.
+
+\bibitem[Uchiyama(2024)]{uchiyama2024}
+Uchiyama, T. 2024. ``Characterising the Existence of an Odd Period Cycle in Price Dynamics for an Exchange Economy.''
+\emph{Economics Bulletin} 44 (3): 983--989.
+
+\bibitem[Uzawa(1960)]{uzawa1960}
+Uzawa, H. 1960. ``Walras' T\^atonnement in the Theory of Exchange.'' \emph{Review of Economic Studies} 27 (3):
+182--194.
+
+\bibitem[Weddepohl(1995)]{weddepohl1995}
+Weddepohl, C. 1995. ``A Cautious Price Adjustment Mechanism: Chaotic Behavior.''
+\emph{Journal of Economic Behavior \& Organization} 27 (2): 293--300.
+
+\bibitem[Werning and Lorenzoni(2026)]{werninglorenzoni2026}
+Werning, I., and G. Lorenzoni. 2026. ``T\^atonnement and Price Setting in General Equilibrium.'' NBER Working Paper
+35205.
+
+\end{thebibliography}
+
+\end{document}

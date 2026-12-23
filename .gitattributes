@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pdf binary
+# keep the programs, certificates and saved outputs byte for byte (SHA256SUMS)
+replication/** -text
+step_sizes/** -text
