@@ -2,7 +2,7 @@
 
 Tohid Atashbar. Version 1.0, 23 December 2026. Not yet peer reviewed.
 
-DOI: to be added after the first release
+DOI (all versions): [10.5281/zenodo.25549768](https://doi.org/10.5281/zenodo.25549768). Version 1.0: [10.5281/zenodo.25549769](https://doi.org/10.5281/zenodo.25549769).
 
 In a decentralized market each price moves in proportion to the excess demand for its own good, and all prices move at once. We ask which step sizes eta in (0,1] lead to one market-clearing price from every positive start in every finite exchange economy whose households have CES preferences with elasticities in [a,b]. For a below 1/2 no step works. For a at least 1/2 the clearing price is unique, and it is locally attracting in every such economy exactly when eta is at most U(b), where U(b)=1 for b up to 3/2 and U(b)=8(b-1)/(2b-1)^2 above. With two goods the steps up to U(b) are exactly those that work. With many goods this can fail. For every common elasticity in [1+log_4(99/50), 3/2] and every step in [1-2^(-128), 1] there is an economy with 16 goods, strictly positive endowments and a unique, locally attracting clearing price that has an exact price orbit of least period four. This proof is computer-assisted and uses exact arithmetic. We give necessary and sufficient conditions on the step for the whole class: a countable family of finite lists of rational intervals. The characterization is infinite, and it gives no terminating decision procedure. We also prove global convergence for a at least 1 and eta at most (2b-1)/b^2, exclude orbits of period two up to U(b), and give explicit steps for bounded classes. Whether every step up to U(b) works at other elasticities, for example at b=2, is open. Not yet peer reviewed.
 
@@ -42,4 +42,4 @@ Text, certificate files and saved outputs: CC BY 4.0. Programs: MIT. See `LICENS
 
 ## How to cite
 
-Atashbar, T. (2026). *Necessary and Sufficient Conditions for Decentralized Market Convergence: An Infinite Characterization and Exact Counterexamples in CES Exchange Economies.* Version 1.0, 23 December 2026. https://github.com/tatashbar/decentralized-market-convergence-ces. See `CITATION.cff`.
+Atashbar, T. (2026). *Necessary and Sufficient Conditions for Decentralized Market Convergence. An Infinite Characterization and Exact Counterexamples in CES Exchange Economies.* Version 1.0, 23 December 2026. https://doi.org/10.5281/zenodo.25549768 (all versions); https://github.com/tatashbar/decentralized-market-convergence-ces. See `CITATION.cff`.
